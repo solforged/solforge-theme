@@ -1,0 +1,135 @@
+# solforge-theme
+
+Dark and light desktop themes built from a single Python token table, paired
+with 3840×2160 orthographic wireframe wallpapers.
+
+Two families are included:
+
+- **Solforge** — warm oxblood, dark sheet or parchment, gold, and muted red,
+  anchored to [solforged.io](https://solforged.io).
+- **Orrery** *(trial)* — midnight blue and vellum with gold and steel-blue
+  accents, adapted from Tessera's archived v1 theme.
+
+| Solforge Dark | Solforge Light |
+| --- | --- |
+| ![Solforge Dark](previews/solforge-dark.png) | ![Solforge Light](previews/solforge-light.png) |
+
+| Orrery Dark | Orrery Light |
+| --- | --- |
+| ![Orrery Dark](previews/orrery-dark.png) | ![Orrery Light](previews/orrery-light.png) |
+
+## Palettes
+
+Each variant is defined once in `generate.py` under `FAMILIES`. `generate.py`
+enforces WCAG 2.1 contrast thresholds on every run:
+
+- Primary foreground on background: at least 7:1 (13.9:1 to 15.7:1 across the
+  four variants).
+- Foreground on selection and every syntax/ANSI accent (ANSI 1–6 and 9–14) on
+  every surface (`bg`, `bg_alt`, `bg_hl`, `chrome`, `widget`, `sel`, and diff
+  backgrounds): at least 4.5:1.
+- `muted` (ANSI 8) on chrome and editor surfaces: at least 4.5:1, so terminals
+  enforcing a 4.5:1 minimum contrast keep it rather than substituting black or
+  white.
+- Background ink on solid accent badges (cursor, incremental search, status
+  tags): at least 4.5:1.
+
+Background-side ANSI anchors (`ansi0`, plus `ansi15` in light mode) stay lower
+contrast by design so terminal blacks and dim grays remain muted. In light
+mode, bright ANSI colors (9–14) are darker and higher contrast than 1–6.
+
+| Role | Solforge Dark | Solforge Light | Orrery Dark | Orrery Light |
+| --- | --- | --- | --- | --- |
+| `background` | `#130807` | `#f6f1e6` | `#0e121a` | `#f8f5ee` |
+| `foreground` | `#ece1ce` | `#2a2120` | `#e6e1d6` | `#1f1b15` |
+| `accent` | `#dfb15a` | `#765411` | `#d8aa55` | `#80560a` |
+| `rubric` | `#de8a70` | `#863f3d` | `#d97a6b` | `#9e3426` |
+| `selection` | `#441c16` | `#e9d4c6` | `#1f2c43` | `#e2d8c2` |
+
+## Generated outputs
+
+| Target | Path | Notes |
+| --- | --- | --- |
+| Palettes | `palettes/<family>-{dark,light}.toml` | Flat palette tokens (including Hyprland border gradients) for NixOS/Home Manager modules (Hyprland, Ghostty, Brave, imv, Zathura). |
+| Wallpapers | `wallpapers/<family>-{dark,light}/` | Five 4K PNG plates (`1-fucina.png` through `5-oculus.png`). |
+| Tern | `tern/<family>-{dark,light}.css` | Native `:root` variables (`--tv-*`, `--ansi0..15`, `--tk-*`). Syntax colors match Neovim 1:1. |
+| Neovim | `nvim/colors/<family>.lua` | Holds both variants; `vim.o.background` selects dark or light. |
+| Obsidian | `obsidian/<family>/` | `theme.css` and `manifest.json` sharing the layout in `obsidian.py`. Supports Obsidian's accent picker via HSL `--accent-h/s/l`. |
+| omp | `omp/<family>-{dark,light}.json` | oh-my-pi theme JSON with a matching `terminal` block. |
+| Previews | `previews/<family>-{dark,light}.png` | 2560×1440 mock desktop over plate 1 (`fucina`). |
+
+### Installing
+
+On NixOS and macOS, consume this repository as a flake input (`flake = false`)
+and read `palettes/`, `wallpapers/`, `tern/`, `nvim/`, and `omp/` directly (or
+import `drawings.py` and `generate.py` to render custom wallpaper resolutions).
+
+For manual symlinks:
+
+```sh
+# Tern (Linux; on macOS use ~/Library/Application Support/Tern/themes/)
+ln -s ~/src/solforge-theme/tern/solforge-*.css ~/.config/tern/themes/
+
+# Neovim
+ln -s ~/src/solforge-theme/nvim/colors/solforge.lua ~/.config/nvim/colors/
+
+# Obsidian
+ln -s ~/src/solforge-theme/obsidian/solforge <vault>/.obsidian/themes/Solforge
+
+# omp
+ln -s ~/src/solforge-theme/omp/solforge-*.json ~/.omp/agent/themes/
+```
+
+Replace `solforge` with `orrery` to try Orrery.
+
+## Wallpapers
+
+`drawings.py` builds five 3840×2160 SVG plates rendered to PNG inside each
+`wallpapers/<slug>/` directory:
+
+| Plate | File | Subject |
+| --- | --- | --- |
+| `TAV. 0` | `1-fucina.png` | Star forge over a solar pole; plan and vane elevation |
+| `TAV. I` | `2-specchio.png` | Burning mirror on a worm-driven mount; parabola, anvil, gnomon, and sun-path studies |
+| `TAV. II` | `3-orologio.png` | Weight-driven clock train with anchor escapement; enlarged teeth, lantern pinion, and verge and foliot |
+| `TAV. XXVI` | `4-vacui.png` | Hollow rhombicuboctahedron after Pacioli's *De divina proportione*; six smaller solids, golden spiral, and unfolded cube |
+| `TAV. III` | `5-oculus.png` | Eye in section; camera obscura, visual pyramid, and escape-wheel iris |
+
+The gridded sheet bleeds edge-to-edge with no outer border so it does not clip
+against desktop bars, docks, or 16:10 and MacBook Pro crops. Labels and the
+plate footer sit inside the central horizontal band (`x` within `300..3560`) and
+above the bottom dock, and strokes are scaled (`1.2px` floor) to stay legible
+on 4K displays at 1.25× scaling.
+
+Labels render in **Ioskeley Mono Term** (falling back to **Ioskeley Mono** and
+`monospace`). To change the monospace font, update `FONT` in `drawings.py`,
+`--font-monospace-theme` in `obsidian.py`, and `fontDirectories` in `flake.nix`,
+then regenerate.
+
+## Regenerating and checking
+
+Edit `generate.py`, `drawings.py`, or `obsidian.py` rather than the generated
+files. The script uses only the Python standard library; rendering PNGs also
+requires `rsvg-convert` (`librsvg`) and `magick` (ImageMagick).
+
+`flake.nix` provides Python, `ruff`, `ty`, `librsvg`, `imagemagick`, and
+`FONTCONFIG_FILE` configured with Ioskeley Mono Term. Enter it with `direnv allow`
+(via `.envrc`) or `nix develop`:
+
+```sh
+python3 generate.py --no-wallpapers   # Text ports only (skips PNG rendering)
+python3 generate.py                   # All text ports, wallpapers, and previews
+python3 generate.py --check           # Contrast gate + drift check on text outputs
+ruff check && ty check                # Lint and type check
+ruff format                           # Format Python source
+```
+
+To run the contrast/drift check, `ruff check`, and `ty check` in a Nix
+sandbox:
+
+```sh
+nix flake check
+```
+
+`generate.py` also accepts `--family <name>` and `--plate <slug>` (repeatable)
+plus `--no-previews` and `--no-wallpapers` for fast iteration.
