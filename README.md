@@ -33,6 +33,11 @@ enforces WCAG 2.1 contrast thresholds on every run:
   white.
 - Background ink on solid accent badges (cursor, incremental search, status
   tags): at least 4.5:1.
+- Dux Shell text roles (`surfaceText`, `surfaceVariantText`, `outline`,
+  `primary`, `error`, `warning`, and others) on `surface`, the surface
+  containers, `surfaceVariant`, `selectedContainer`, and `softPrimaryContainer`,
+  plus its filled pairs (`primaryText` on `primary` and the two container
+  on-colors): at least 4.5:1.
 
 Background-side ANSI anchors (`ansi0`, plus `ansi15` in light mode) stay lower
 contrast by design so terminal blacks and dim grays remain muted. In light
@@ -56,12 +61,13 @@ mode, bright ANSI colors (9–14) are darker and higher contrast than 1–6.
 | Neovim | `nvim/colors/<family>.lua` | Holds both variants; `vim.o.background` selects dark or light. |
 | Obsidian | `obsidian/<family>/` | `theme.css` and `manifest.json` sharing the layout in `obsidian.py`. Supports Obsidian's accent picker via HSL `--accent-h/s/l`. |
 | omp | `omp/<family>-{dark,light}.json` | oh-my-pi theme JSON with a matching `terminal` block. |
+| Dux Shell | `dux/<family>.json` | Custom theme with `dark` and `light` objects in Dux's format. Surface tiers are raw palette keys, so Dux must pin its host, card, chip, and nested surfaces to them. Text roles clear 4.5:1 on each. |
 | Previews | `previews/<family>-{dark,light}.png` | 2560×1440 mock desktop over plate 1 (`fucina`). |
 
 ### Installing
 
 On NixOS and macOS, consume this repository as a flake input (`flake = false`)
-and read `palettes/`, `wallpapers/`, `tern/`, `nvim/`, and `omp/` directly (or
+and read `palettes/`, `wallpapers/`, `tern/`, `nvim/`, `omp/`, and `dux/` directly (or
 import `drawings.py` and `generate.py` to render custom wallpaper resolutions).
 
 For manual symlinks:

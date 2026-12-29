@@ -2,7 +2,7 @@
 """Generate Solforge and Orrery theme ports, wallpapers, and previews.
 
 Each family defines a single base token dict per variant (dark and light).
-Palette TOML, Tern CSS, Neovim colorschemes, omp JSON, Obsidian CSS,
+Palette TOML, Tern CSS, Neovim colorschemes, omp JSON, Dux Shell JSON, Obsidian CSS,
 3840x2160 wireframe wallpapers, and mock desktop previews all derive from it.
 Rendering wallpapers and previews requires `rsvg-convert` and `magick`.
 """
@@ -449,6 +449,45 @@ OBSIDIAN_PIGMENTS = {
     "cyan": "cyan", "blue": "blue", "purple": "magenta", "pink": "bright_magenta",
 }
 
+# Dux Shell custom-theme keys -> palette token; a (dark, light) pair picks per mode.
+# Both ladders step steadily away from `surface`; the light one runs toward the
+# darker chrome and highlight tones because `widget` is lighter than `bg` there.
+# Dux is pinned to these raw keys (`hostSurfaceColor` and friends), not derived tones.
+# `outline` doubles as faint text; Orrery light `muted` is 4.40:1 on `sel`, so light takes `comment`.
+DUX_ROLES: dict[str, str | tuple[str, str]] = {
+    "primary": "accent", "primaryText": "bg", "secondary": "rubric",
+    "surface": "bg", "surfaceText": "fg",
+    "surfaceVariant": "bg_hl", "surfaceVariantText": "subtext",
+    "surfaceTint": "accent", "background": "bg", "backgroundText": "fg",
+    "outline": ("muted", "comment"), "outlineVariant": "border",
+    "surfaceContainerLowest": ("dark_bg", "widget"), "surfaceContainerLow": "bg_alt",
+    "surfaceContainer": ("bg_hl", "bg_alt"), "surfaceContainerHigh": ("widget", "chrome"),
+    "surfaceContainerHighest": ("grid", "bg_hl"),
+    "softPrimaryContainer": "diff_change", "onPrimaryContainer": "accent",
+    "selectedContainer": "sel", "onSelectedContainer": "fg",
+    "error": "red", "warning": "orange", "info": "blue", "success": "green",
+}
+
+# Dux overrides only the hue (and chroma) of each accent slot and derives the fill tone itself.
+DUX_ACCENTS = {
+    "red": "red", "orange": "orange", "yellow": "yellow", "green": "green",
+    "teal": "cyan", "blue": "blue", "purple": "magenta", "pink": "bright_magenta",
+}
+
+DUX_TEXT_ROLES = [
+    "surfaceText", "surfaceVariantText", "outline", "primary", "secondary",
+    "error", "warning", "info", "success",
+]
+DUX_FILLED_PAIRS = [
+    ("primaryText", "primary"), ("onPrimaryContainer", "softPrimaryContainer"),
+    ("onSelectedContainer", "selectedContainer"),
+]
+DUX_SURFACES = [
+    "surface", "surfaceVariant", "surfaceContainerLowest", "surfaceContainerLow",
+    "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest",
+    "selectedContainer", "softPrimaryContainer",
+]
+
 TEXT_ROLES = [
     "fg", "light_fg", "bright_fg", "subtext", "comment", "accent", "rubric",
     "red", "orange", "yellow", "green", "cyan", "blue", "magenta",
@@ -531,7 +570,32 @@ def validate_palette(slug: str, p: Palette) -> list[str]:
     for badge in BADGE_BACKGROUNDS:
         if (r := contrast(p["bg"], p[badge])) < 4.5:
             errors.append(f"{slug}: bg on {badge} is {r:.2f}:1 (< 4.5)")
-    return errors
+    return errors + validate_dux(slug, p)
+
+
+def dux_colors(p: Palette) -> dict[str, str]:
+    i = 0 if p["mode"] == "dark" else 1
+    return {k: p[v if isinstance(v, str) else v[i]] for k, v in DUX_ROLES.items()}
+
+
+def dux_ratios(p: Palette) -> list[tuple[float, str]]:
+    """Every contrast pair Dux draws from the `DUX_ROLES` colors, as (ratio, label)."""
+    c = dux_colors(p)
+    pairs = [
+        (contrast(c[role], c[surface]), f"{role} on {surface}")
+        for surface in DUX_SURFACES
+        for role in DUX_TEXT_ROLES
+    ]
+    pairs += [(contrast(c[fg], c[bg]), f"{fg} on {bg}") for fg, bg in DUX_FILLED_PAIRS]
+    return pairs
+
+
+def validate_dux(slug: str, p: Palette) -> list[str]:
+    return [
+        f"{slug}: dux {label} is {r:.2f}:1 (< 4.5)"
+        for r, label in dux_ratios(p)
+        if r < 4.5
+    ]
 
 
 def contrast_summary(slug: str, p: Palette) -> str:
@@ -541,10 +605,12 @@ def contrast_summary(slug: str, p: Palette) -> str:
         (contrast(p[t], p[s]), t, s) for t in TEXT_ROLES for s in ALL_SURFACES
     )
     muted_r, muted_s = min((contrast(p["muted"], p[s]), s) for s in CHROME_SURFACES)
+    dux_r, _ = min(dux_ratios(p))
     return (
         f"{slug}: fg/bg {body:.1f}, fg/sel {sel:.1f}, "
         f"min text {worst_t}/{worst_s} {worst_r:.1f}, "
-        f"min muted/{muted_s} {muted_r:.1f}"
+        f"min muted/{muted_s} {muted_r:.1f}, "
+        f"min dux {dux_r:.1f}"
     )
 
 
@@ -623,6 +689,19 @@ def omp_theme(slug: str, p: Palette) -> str:
             "background": "bg", "foreground": "fg", "chrome": "chrome", "widget": "widget",
             "ansi": ansi16(p),
         },
+    }
+    return json.dumps(doc, indent=2) + "\n"
+
+
+def dux_theme(meta: Family) -> str:
+    """Dux Shell custom theme holding dark and light modes."""
+    doc = {
+        variant: {
+            "name": f"{meta['name']} {variant.title()}",
+            **dux_colors(p),
+            "accents": {slot: p[token] for slot, token in DUX_ACCENTS.items()},
+        }
+        for variant, p in meta["variants"].items()
     }
     return json.dumps(doc, indent=2) + "\n"
 
@@ -745,6 +824,7 @@ def text_outputs(families: list[str]) -> dict[str, str]:
             files[f"palettes/{slug}.toml"] = palette_toml(label, p)
             files[f"tern/{slug}.css"] = tern_css(label, p)
             files[f"omp/{slug}.json"] = omp_theme(slug, p)
+        files[f"dux/{family}.json"] = dux_theme(meta)
         files[f"nvim/colors/{family}.lua"] = nvim_colorscheme(family, meta)
         files[f"obsidian/{family}/theme.css"] = obsidian_theme(meta)
         files[f"obsidian/{family}/manifest.json"] = json.dumps(obsidian.manifest(meta["name"]), indent=2) + "\n"
