@@ -1,0 +1,38 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Optional settings from ~/.config/solforge-shell/config.json; every key has a default.
+Singleton {
+    readonly property string family: file_.family
+    readonly property string repo: file_.repo.replace(/^~(?=\/|$)/, Quickshell.env("HOME"))
+    readonly property string repoLabel: repo.replace(Quickshell.env("HOME"), "~")
+    readonly property var terminal: file_.terminal
+    readonly property var rebuild: file_.rebuild.length > 0 ? file_.rebuild : ["nh", "os", "switch", repo]
+    readonly property var rollback: file_.rollback
+    readonly property var open: file_.open.length > 0 ? file_.open : ["tern", repo]
+    // Monitor scale the Nix config asks for; 0 when unknown.
+    readonly property real declaredScale: file_.declaredScale
+
+    FileView {
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/solforge-shell/config.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+
+        JsonAdapter {
+            id: file_
+
+            property string family: "solforge"
+            property string repo: "~/src/nix-config"
+            property list<string> terminal: ["tern", "-e"]
+            property list<string> rebuild: []
+            property list<string> rollback: ["nh", "os", "rollback"]
+            property list<string> open: []
+            property real declaredScale: 0
+        }
+    }
+}

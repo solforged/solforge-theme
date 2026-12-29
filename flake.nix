@@ -1,5 +1,5 @@
 {
-  description = "Solforge and Orrery theme generator toolchain";
+  description = "Solforge and Orrery themes and the Solforge desktop shell";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -15,11 +15,17 @@
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
+      packages = lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system: rec {
+        solforge-shell = nixpkgs.legacyPackages.${system}.callPackage ./shell/package.nix { };
+        default = solforge-shell;
+      });
+
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShellNoCC {
           packages = [
             pkgs.python3
             pkgs.ruff
+            pkgs.shellcheck
             pkgs.ty
             pkgs.librsvg
             pkgs.imagemagick
@@ -55,6 +61,7 @@
             {
               nativeBuildInputs = [
                 pkgs.ruff
+                pkgs.shellcheck
                 pkgs.ty
               ];
             }
@@ -62,6 +69,7 @@
               cd ${self}
               ruff check --no-cache
               ty check
+              shellcheck shell/*.sh
               touch "$out"
             '';
       });

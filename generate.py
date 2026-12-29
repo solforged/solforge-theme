@@ -488,6 +488,11 @@ DUX_SURFACES = [
     "selectedContainer", "softPrimaryContainer",
 ]
 
+# Solforge Shell text roles -> palette token. Red is kept for failures.
+SHELL_TEXT = {"ink": "fg", "dim": "comment", "gold": "accent", "red": "red"}
+# Solforge's own `sel` is red and would read as a failure, so its selected row is a gold tint.
+SHELL_GOLD_PICK = ("solforge-dark", "solforge-light")
+
 TEXT_ROLES = [
     "fg", "light_fg", "bright_fg", "subtext", "comment", "accent", "rubric",
     "red", "orange", "yellow", "green", "cyan", "blue", "magenta",
@@ -570,7 +575,7 @@ def validate_palette(slug: str, p: Palette) -> list[str]:
     for badge in BADGE_BACKGROUNDS:
         if (r := contrast(p["bg"], p[badge])) < 4.5:
             errors.append(f"{slug}: bg on {badge} is {r:.2f}:1 (< 4.5)")
-    return errors + validate_dux(slug, p)
+    return errors + validate_dux(slug, p) + validate_shell(slug, p)
 
 
 def dux_colors(p: Palette) -> dict[str, str]:
@@ -595,6 +600,25 @@ def validate_dux(slug: str, p: Palette) -> list[str]:
         f"{slug}: dux {label} is {r:.2f}:1 (< 4.5)"
         for r, label in dux_ratios(p)
         if r < 4.5
+    ]
+
+
+def shell_colors(slug: str, p: Palette) -> dict[str, str]:
+    return {
+        "sheet": p["bg"],
+        **{role: p[token] for role, token in SHELL_TEXT.items()},
+        "pick": mix(p["bg"], p["accent"], 0.16) if slug in SHELL_GOLD_PICK else p["sel"],
+        "hair": mix(p["bg"], p["fg"], 0.2),
+    }
+
+
+def validate_shell(slug: str, p: Palette) -> list[str]:
+    c = shell_colors(slug, p)
+    return [
+        f"{slug}: shell {role} on {surface} is {r:.2f}:1 (< 4.5)"
+        for surface in ("sheet", "pick")
+        for role in SHELL_TEXT
+        if (r := contrast(c[role], c[surface])) < 4.5
     ]
 
 
@@ -689,6 +713,18 @@ def omp_theme(slug: str, p: Palette) -> str:
             "background": "bg", "foreground": "fg", "chrome": "chrome", "widget": "widget",
             "ansi": ansi16(p),
         },
+    }
+    return json.dumps(doc, indent=2) + "\n"
+
+
+def shell_palettes() -> str:
+    """Every family in one file, so the shell can switch without a rebuild."""
+    doc = {
+        family: {
+            variant: {"name": f"{meta['name']} {variant.title()}", **shell_colors(f"{family}-{variant}", p)}
+            for variant, p in meta["variants"].items()
+        }
+        for family, meta in FAMILIES.items()
     }
     return json.dumps(doc, indent=2) + "\n"
 
@@ -815,7 +851,7 @@ def obsidian_theme(meta: Family) -> str:
 
 
 def text_outputs(families: list[str]) -> dict[str, str]:
-    files: dict[str, str] = {}
+    files: dict[str, str] = {"shell/palettes.json": shell_palettes()}
     for family in families:
         meta = FAMILIES[family]
         for variant, p in meta["variants"].items():

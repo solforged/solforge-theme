@@ -1,0 +1,46 @@
+{
+  "solforge": {
+    "dark": {
+      "name": "Solforge Dark",
+      "sheet": "#130807",
+      "ink": "#ece1ce",
+      "dim": "#b59a88",
+      "gold": "#dfb15a",
+      "red": "#ea6b65",
+      "pick": "#342314",
+      "hair": "#3e332f"
+    },
+    "light": {
+      "name": "Solforge Light",
+      "sheet": "#f6f1e6",
+      "ink": "#2a2120",
+      "dim": "#5e4e45",
+      "gold": "#765411",
+      "red": "#a82a38",
+      "pick": "#e2d8c4",
+      "hair": "#cdc7be"
+    }
+  },
+  "orrery": {
+    "dark": {
+      "name": "Orrery Dark",
+      "sheet": "#0e121a",
+      "ink": "#e6e1d6",
+      "dim": "#9da5b5",
+      "gold": "#d8aa55",
+      "red": "#e77176",
+      "pick": "#1f2c43",
+      "hair": "#393b40"
+    },
+    "light": {
+      "name": "Orrery Light",
+      "sheet": "#f8f5ee",
+      "ink": "#1f1b15",
+      "dim": "#5b554b",
+      "gold": "#80560a",
+      "red": "#a82e39",
+      "pick": "#e2d8c2",
+      "hair": "#cdc9c3"
+    }
+  }
+}

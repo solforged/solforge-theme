@@ -1,7 +1,8 @@
 # solforge-theme
 
 Dark and light desktop themes built from a single Python token table, paired
-with 3840×2160 orthographic wireframe wallpapers.
+with 3840×2160 orthographic wireframe wallpapers and a small desktop shell for
+Hyprland on NixOS.
 
 Two families are included:
 
@@ -62,6 +63,7 @@ mode, bright ANSI colors (9–14) are darker and higher contrast than 1–6.
 | Obsidian | `obsidian/<family>/` | `theme.css` and `manifest.json` sharing the layout in `obsidian.py`. Supports Obsidian's accent picker via HSL `--accent-h/s/l`. |
 | omp | `omp/<family>-{dark,light}.json` | oh-my-pi theme JSON with a matching `terminal` block. |
 | Dux Shell | `dux/<family>.json` | Custom theme with `dark` and `light` objects in Dux's format. Surface tiers are raw palette keys, so Dux must pin its host, card, chip, and nested surfaces to them. Text roles clear 4.5:1 on each. |
+| Solforge Shell | `shell/palettes.json` | Color roles for all four themes. Every text role clears 4.5:1 on the sheet and on a selected row. |
 | Previews | `previews/<family>-{dark,light}.png` | 2560×1440 mock desktop over plate 1 (`fucina`). |
 
 ### Installing
@@ -111,6 +113,43 @@ Labels render in **Ioskeley Mono Term** (falling back to **Ioskeley Mono** and
 `monospace`). To change the monospace font, update `FONT` in `drawings.py`,
 `--font-monospace-theme` in `obsidian.py`, and `fontDirectories` in `flake.nix`,
 then regenerate.
+
+## Shell
+
+`shell/` is a [Quickshell](https://quickshell.org) desktop shell drawn like an
+annotated plate: a bar, and a system panel laid out as a title block. It needs
+Hyprland.
+
+```sh
+nix run ~/src/solforge-theme                       # Start it
+nix run ~/src/solforge-theme -- ipc call panel toggle
+nix run ~/src/solforge-theme -- ipc call theme toggle   # Switch light and dark
+```
+
+The rules it is drawn by:
+
+- One sheet. Space and hairlines separate things, not boxes inside boxes.
+- Quiet until it matters. The bar says `ok` and adds words only for something
+  worth knowing.
+- Each color has one job. Gold marks where you are, red means something failed,
+  and everything else is ink or dim ink. A failure is always named in words too.
+- State what is known. A fact that cannot be read shows as `—`, and long text
+  wraps instead of being cut.
+
+It uses Berkeley Mono when `Berkeley Mono Variable` is installed and Ioskeley
+Mono Term otherwise, and follows the desktop's `color-scheme` preference.
+
+Settings are optional and live in `~/.config/solforge-shell/config.json`:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `family` | `"solforge"` | `"solforge"` or `"orrery"` |
+| `repo` | `"~/src/nix-config"` | Checkout compared with the running system |
+| `terminal` | `["tern", "-e"]` | Prefix that runs a command in a terminal |
+| `rebuild` | `["nh", "os", "switch", repo]` | Asks for Enter before it runs |
+| `rollback` | `["nh", "os", "rollback"]` | Asks for Enter before it runs |
+| `open` | `["tern", repo]` | Opens the config |
+| `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
 
 ## Regenerating and checking
 
