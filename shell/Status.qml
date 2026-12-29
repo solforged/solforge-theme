@@ -4,13 +4,12 @@ import QtQuick
 import Quickshell
 
 // The bar's right-hand words, most urgent first. Red means something failed, ink asks
-// for attention, dim is only a note. With nothing to say above a note, it says "ok".
+// for attention. With nothing to say, it says "ok".
 Singleton {
     readonly property var words: {
         const list = [];
         const failed = text => list.push({ text, color: Theme.red });
         const notice = text => list.push({ text, color: Theme.ink });
-        const note = text => list.push({ text, color: Theme.dim });
 
         if (Machine.failedUnits.length > 0)
             failed(`${Machine.failedUnits.length} failed`);
@@ -38,10 +37,6 @@ Singleton {
         else if (Audio.volumeRecent)
             notice(`vol ${Audio.volume}`);
 
-        if (list.length === 0)
-            note("ok");
-        if (Machine.pending)
-            note(`${Machine.pending} not applied`);
-        return list;
+        return list.length > 0 ? list : [{ text: "ok", color: Theme.dim }];
     }
 }
