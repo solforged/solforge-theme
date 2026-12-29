@@ -5,6 +5,7 @@
   bash,
   coreutils,
   dconf,
+  findutils,
   gawk,
   git,
   quickshell,
@@ -25,8 +26,8 @@ stdenvNoCC.mkDerivation {
   buildInputs = [ bash ];
   dontBuild = true;
 
-  # systemctl, tailscale, nvidia-smi, nh, and the terminal come from the running
-  # system on purpose: they must match it, and all of them are optional.
+  # systemctl, uwsm, tailscale, nvidia-smi, nh, notify-send, and the terminal come from
+  # the running system on purpose: they must match it.
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/share/solforge-shell"
@@ -38,6 +39,7 @@ stdenvNoCC.mkDerivation {
         lib.makeBinPath [
           coreutils
           dconf
+          findutils
           gawk
           git
         ]

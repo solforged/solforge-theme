@@ -117,14 +117,21 @@ then regenerate.
 ## Shell
 
 `shell/` is a [Quickshell](https://quickshell.org) desktop shell drawn like an
-annotated plate: a bar, and a system panel laid out as a title block. It needs
-Hyprland.
+annotated plate: a bar, a system panel laid out as a title block, and a menu. It
+needs Hyprland started through UWSM.
 
 ```sh
 nix run ~/src/solforge-theme                       # Start it
+nix run ~/src/solforge-theme -- ipc call menu toggle
 nix run ~/src/solforge-theme -- ipc call panel toggle
 nix run ~/src/solforge-theme -- ipc call theme toggle   # Switch light and dark
 ```
+
+The menu searches apps, actions, and the settings written in `repo`. Best matches
+come first, then the apps you opened last; settings always come after apps and
+actions. Enter opens a setting at its line. Restarting, shutting down, and logging
+out ask for a second Enter. To open the menu with a key, bind it to the Hyprland
+global `solforge:menu`.
 
 The rules it is drawn by:
 
@@ -149,6 +156,7 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `rebuild` | `["nh", "os", "switch", repo]` | Asks for Enter before it runs |
 | `rollback` | `["nh", "os", "rollback"]` | Asks for Enter before it runs |
 | `open` | `["tern", repo]` | Opens the config |
+| `edit` | `["tern"]` | Opens a setting; gets `FILE:LINE` added |
 | `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
 
 ## Regenerating and checking

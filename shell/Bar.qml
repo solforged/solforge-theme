@@ -106,6 +106,6 @@ PanelWindow {
         anchors.right: parent.right
         width: words.width + Theme.pad * 2
         height: parent.height
-        onClicked: Shell.togglePanel(root.modelData)
+        onClicked: Shell.toggle("panel", root.modelData)
     }
 }

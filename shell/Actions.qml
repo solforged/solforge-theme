@@ -1,0 +1,112 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Everything the shell can do, for the panel and the menu, and how it starts programs.
+//   run: null when it cannot be done now   confirm: needs a second Enter
+Singleton {
+    id: root
+
+    readonly property var machine: [
+        {
+            name: "rebuild",
+            more: "switch update apply",
+            detail: Machine.pending ? `applies ${Machine.pending}` : Machine.comparable ? "nothing new" : "",
+            run: () => root.inTerminal(Config.rebuild)
+        },
+        {
+            name: "roll back",
+            more: "undo previous generation",
+            detail: Machine.previous > 0 ? `to ${Machine.previous}` : "nothing to go back to",
+            run: Machine.previous > 0 ? () => root.inTerminal(Config.rollback) : null
+        },
+        {
+            name: "open config",
+            more: "nix settings edit",
+            detail: Config.repoLabel,
+            run: () => root.launch(Config.open)
+        }
+    ]
+    readonly property var all: [
+        ...machine,
+        {
+            name: "system panel",
+            more: "status generation kernel memory",
+            detail: Machine.generation > 0 ? `generation ${Machine.generation}` : "",
+            run: () => Shell.toggle("panel", Shell.screen)
+        },
+        {
+            name: "light or dark",
+            more: "theme mode switch",
+            detail: Theme.mode === "dark" ? "to light" : "to dark",
+            run: () => Theme.setMode(Theme.mode === "dark" ? "light" : "dark")
+        },
+        {
+            name: "lock",
+            more: "screen",
+            detail: "",
+            run: () => root.session("lock", ["loginctl", "lock-session"])
+        },
+        {
+            name: "suspend",
+            more: "sleep",
+            detail: "",
+            run: () => root.session("suspend", ["systemctl", "suspend"])
+        },
+        {
+            name: "log out",
+            more: "logout exit quit",
+            detail: "",
+            confirm: true,
+            run: () => root.session("log out", ["uwsm", "stop"])
+        },
+        {
+            name: "restart",
+            more: "reboot",
+            detail: Machine.restartNeeded ? "needed" : "",
+            confirm: true,
+            run: () => root.session("restart", ["systemctl", "reboot"])
+        },
+        {
+            name: "shut down",
+            more: "shutdown power off poweroff",
+            detail: "",
+            confirm: true,
+            run: () => root.session("shut down", ["systemctl", "poweroff"])
+        }
+    ]
+
+    // Each program gets its own systemd scope, so it outlives the shell. An app's desktop
+    // entry, when there is one, names the scope and may set the working directory.
+    function launch(command: var, entry: var): void {
+        Quickshell.execDetached({
+            command: ["uwsm", "app", ...(entry ? ["-a", entry.id] : []), "--", ...command],
+            workingDirectory: entry?.workingDirectory || Quickshell.env("HOME")
+        });
+    }
+
+    function inTerminal(command: var): void {
+        launch([...Config.terminal, Quickshell.shellPath("run.sh"), ...command]);
+    }
+
+    function session(name: string, command: var): void {
+        sessionCommand.name = name;
+        sessionCommand.exec(command);
+    }
+
+    Process {
+        id: sessionCommand
+
+        property string name
+
+        stderr: StdioCollector {
+            id: errors
+        }
+        onExited: code => {
+            if (code !== 0)
+                Quickshell.execDetached(["notify-send", "--app-name=Solforge", "--urgency=critical", `Could not ${name}`, errors.text.trim()]);
+        }
+    }
+}

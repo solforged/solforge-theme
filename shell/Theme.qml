@@ -27,6 +27,7 @@ Singleton {
     readonly property int labelSize: 11
     readonly property int noteSize: 12
     readonly property int textSize: 13
+    readonly property int inputSize: 16
     readonly property int factSize: 34
 
     readonly property int barHeight: 28

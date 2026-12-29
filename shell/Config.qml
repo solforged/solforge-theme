@@ -13,6 +13,8 @@ Singleton {
     readonly property var rebuild: file_.rebuild.length > 0 ? file_.rebuild : ["nh", "os", "switch", repo]
     readonly property var rollback: file_.rollback
     readonly property var open: file_.open.length > 0 ? file_.open : ["tern", repo]
+    // Gets FILE:LINE added.
+    readonly property var edit: file_.edit
     // Monitor scale the Nix config asks for; 0 when unknown.
     readonly property real declaredScale: file_.declaredScale
 
@@ -32,6 +34,7 @@ Singleton {
             property list<string> rebuild: []
             property list<string> rollback: ["nh", "os", "rollback"]
             property list<string> open: []
+            property list<string> edit: ["tern"]
             property real declaredScale: 0
         }
     }

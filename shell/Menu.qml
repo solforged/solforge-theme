@@ -1,0 +1,162 @@
+import QtQuick
+import Quickshell.Wayland
+
+// Type to find an app, an action, or a setting; Enter picks it.
+Overlay {
+    id: root
+
+    readonly property var results: Search.find(input.text)
+    readonly property int shownRows: 10
+    // Kept here because the list forgets its place whenever results are read again.
+    property int current: 0
+    // Name of the action waiting for its second Enter.
+    property string asked: ""
+
+    function move(step: int): void {
+        const n = results.length;
+        if (n > 0)
+            select((current + step + n) % n);
+    }
+
+    function select(index: int): void {
+        if (index === current)
+            return;
+        asked = "";
+        current = index;
+        list.positionViewAtIndex(index, ListView.Contain);
+    }
+
+    function pick(): void {
+        const item = results[current];
+        if (!item?.run)
+            return;
+        if (item.confirm && asked !== item.name) {
+            asked = item.name;
+            return;
+        }
+        Shell.close();
+        Search.pick(item);
+    }
+
+    WlrLayershell.namespace: "solforge:menu"
+
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        // Fixed, so the line you type on stays put while the list below it changes.
+        y: Math.round(parent.height * 0.18)
+        width: 620
+        height: list.y + list.height + 12
+        color: Theme.sheet
+        border.color: Theme.gold
+
+        // Keeps clicks on the menu from reaching the close area behind it.
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        TextInput {
+            id: input
+            x: 20
+            width: hint.x - x - Theme.pad
+            height: 50
+            verticalAlignment: TextInput.AlignVCenter
+            clip: true
+            focus: true
+            color: Theme.ink
+            selectionColor: Theme.gold
+            selectedTextColor: Theme.sheet
+            font.family: Theme.font
+            font.pixelSize: Theme.inputSize
+            cursorDelegate: Rectangle {
+                width: 8
+                color: Theme.gold
+            }
+            onTextChanged: {
+                root.asked = "";
+                root.current = 0;
+            }
+
+            Keys.onPressed: event => {
+                const ctrl = event.modifiers & Qt.ControlModifier;
+                if (event.key === Qt.Key_Escape)
+                    Shell.close();
+                else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab || ctrl && event.key === Qt.Key_N)
+                    root.move(1);
+                else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab || ctrl && event.key === Qt.Key_P)
+                    root.move(-1);
+                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    if (!event.isAutoRepeat)
+                        root.pick();
+                } else
+                    return;
+                event.accepted = true;
+            }
+        }
+        Txt {
+            id: hint
+            anchors.right: parent.right
+            anchors.rightMargin: 20
+            anchors.verticalCenter: input.verticalCenter
+            text: !input.text ? "apps, actions, config" : root.results.length === 0 ? "no match" : root.results.length > root.shownRows ? `${root.results.length} matches` : ""
+            color: Theme.dim
+        }
+
+        Rectangle {
+            y: input.height
+            width: parent.width
+            height: 1
+            color: Theme.hair
+        }
+
+        ListView {
+            id: list
+            x: 1
+            y: input.height + 12
+            width: parent.width - 2
+            height: Math.min(count, root.shownRows) * Theme.rowHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: root.results
+            onModelChanged: positionViewAtIndex(root.current, ListView.Contain)
+
+            delegate: PickRow {
+                required property var modelData
+                required property int index
+
+                readonly property bool waiting: on && root.asked === modelData.name
+
+                width: list.width
+                name: modelData.name
+                // The end of a setting's path says the most.
+                nameElide: modelData.kind === "config" ? Text.ElideLeft : Text.ElideRight
+                kind: modelData.note ? `${modelData.kind} ${modelData.note}` : modelData.kind
+                detail: waiting ? `Enter again to ${modelData.name}` : modelData.detail
+                detailColor: waiting ? Theme.ink : Theme.dim
+                on: index === root.current
+                available: !!modelData.run
+            }
+        }
+        // Over the list rather than in each row: only a pointer that really moves may
+        // change the selection, not rows changing under a pointer at rest.
+        MouseArea {
+            property point last: Qt.point(-1, -1)
+
+            anchors.fill: list
+            hoverEnabled: true
+            onPositionChanged: mouse => {
+                const at = Qt.point(mouse.x, mouse.y);
+                const index = list.indexAt(mouse.x, mouse.y + list.contentY);
+                if (last.x >= 0 && at !== last && index >= 0)
+                    root.select(index);
+                last = at;
+            }
+            onClicked: mouse => {
+                const index = list.indexAt(mouse.x, mouse.y + list.contentY);
+                if (index < 0)
+                    return;
+                root.select(index);
+                root.pick();
+            }
+        }
+    }
+}

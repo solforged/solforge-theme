@@ -4,42 +4,18 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 
 // The machine's title block: revision facts in ruled cells, then what you can do about them.
-PanelWindow {
+Overlay {
     id: root
 
     readonly property real scale_: Hyprland.monitorFor(screen)?.scale ?? 0
     readonly property bool scaleDrifted: Config.declaredScale > 0 && scale_ > 0 && Math.abs(scale_ - Config.declaredScale) > 0.005
-    readonly property var actions: [
-        {
-            key: "a",
-            name: "rebuild",
-            detail: Machine.pending ? `applies ${Machine.pending}` : Machine.comparable ? "nothing new" : "",
-            command: Config.rebuild
-        },
-        {
-            key: "b",
-            name: "roll back",
-            detail: Machine.previous > 0 ? `to ${Machine.previous}` : "nothing to go back to",
-            command: Machine.previous > 0 ? Config.rollback : null
-        },
-        {
-            key: "c",
-            name: "open config",
-            detail: Config.repoLabel,
-            command: Config.open,
-            direct: true
-        }
-    ]
-
-    function close(): void {
-        Shell.panelScreen = null;
-    }
+    readonly property string letters: "abc"
 
     function run(action: var): void {
-        if (!action.command)
+        if (!action.run)
             return;
-        Quickshell.execDetached(action.direct ? action.command : [...Config.terminal, Quickshell.shellPath("run.sh"), ...action.command]);
-        close();
+        Shell.close();
+        action.run();
     }
 
     function ago(seconds: int): string {
@@ -65,23 +41,7 @@ PanelWindow {
         return value < 0 ? "" : `${Math.round(value)}%`;
     }
 
-    screen: Shell.panelScreen
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-    exclusionMode: ExclusionMode.Ignore
-    color: "transparent"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "solforge:panel"
-
-    MouseArea {
-        anchors.fill: parent
-        onClicked: root.close()
-    }
 
     // Leader line from the words that opened the panel, as on the wallpaper plates.
     Rectangle {
@@ -117,16 +77,16 @@ PanelWindow {
         focus: true
 
         Keys.onPressed: event => {
-            const n = root.actions.length;
-            const named = root.actions.find(a => a.key === event.text);
+            const n = Actions.machine.length;
+            const named = event.text ? Actions.machine[root.letters.indexOf(event.text)] : undefined;
             if (event.key === Qt.Key_Escape)
-                root.close();
+                Shell.close();
             else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab)
                 current = (current + 1) % n;
             else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab)
                 current = (current + n - 1) % n;
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                root.run(root.actions[current]);
+                root.run(Actions.machine[current]);
             else if (named)
                 root.run(named);
             else
@@ -223,39 +183,21 @@ PanelWindow {
             }
 
             Repeater {
-                model: root.actions
+                model: Actions.machine
 
-                Rectangle {
+                PickRow {
                     id: action
 
                     required property var modelData
                     required property int index
-                    readonly property bool on: sheet.current === index
-                    readonly property bool enabled_: !!modelData.command
 
                     width: content.width
-                    height: Theme.rowHeight
-                    color: on ? Theme.pick : "transparent"
+                    letter: root.letters[index]
+                    name: modelData.name
+                    detail: modelData.detail
+                    on: sheet.current === index
+                    available: !!modelData.run
 
-                    Txt {
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 20
-                        text: action.modelData.key
-                        color: Theme.dim
-                    }
-                    Txt {
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 48
-                        text: action.modelData.name
-                        color: !action.enabled_ ? Theme.dim : action.on ? Theme.gold : Theme.ink
-                    }
-                    Txt {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: action.modelData.detail
-                        color: Theme.dim
-                    }
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true

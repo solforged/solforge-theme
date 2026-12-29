@@ -4,11 +4,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// Which screen shows the system panel, and where on that screen its leader line starts.
+// Which overlay is open and on which screen, and where the panel's leader line starts.
 Singleton {
     id: root
 
-    property var panelScreen: null
+    // "panel", "menu", or "" for neither.
+    property string overlay: ""
+    property var screen: null
     // Screen name -> x of the status words, reported by each bar.
     property var wordsX: ({})
 
@@ -18,14 +20,23 @@ Singleton {
         wordsX = next;
     }
 
-    function togglePanel(screen: var): void {
-        if (panelScreen) {
-            panelScreen = null;
+    // Opens on the given screen, or on the focused one when it is null.
+    function toggle(name: string, onScreen: var): void {
+        if (overlay === name) {
+            close();
             return;
         }
         const focused = Hyprland.focusedMonitor?.name;
-        panelScreen = screen ?? Quickshell.screens.find(s => s.name === focused) ?? Quickshell.screens[0] ?? null;
-        if (panelScreen)
-            Machine.refresh();
+        screen = onScreen ?? Quickshell.screens.find(s => s.name === focused) ?? Quickshell.screens[0] ?? null;
+        if (!screen)
+            return;
+        overlay = name;
+        Machine.refresh();
+        if (name === "menu")
+            Settings.refresh();
+    }
+
+    function close(): void {
+        overlay = "";
     }
 }
