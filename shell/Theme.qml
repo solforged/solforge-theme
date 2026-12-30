@@ -34,8 +34,10 @@ Singleton {
     readonly property int rowHeight: 28
     readonly property int pad: 14
 
-    function setMode(next: string): void {
-        writeMode.exec(["dconf", "write", "/org/gnome/desktop/interface/color-scheme", `'prefer-${next}'`]);
+    function switchMode(): void {
+        const next = mode === "dark" ? "light" : "dark";
+        const command = Config.switchMode.length > 0 ? Config.switchMode : ["dconf", "write", "/org/gnome/desktop/interface/color-scheme", `'prefer-${next}'`];
+        Actions.session(`switch to ${next}`, command);
     }
 
     FileView {
@@ -45,15 +47,12 @@ Singleton {
     }
 
     Process {
-        id: writeMode
-    }
-
-    Process {
         id: readMode
         running: true
         command: ["dconf", "read", "/org/gnome/desktop/interface/color-scheme"]
         stdout: StdioCollector {
-            onStreamFinished: root.mode = text.includes("light") ? "light" : "dark"
+            // 'default' means light; nothing means nobody has chosen yet.
+            onStreamFinished: root.mode = text.trim() === "" || text.includes("dark") ? "dark" : "light"
         }
     }
 

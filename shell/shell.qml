@@ -56,7 +56,7 @@ ShellRoot {
         target: "theme"
 
         function toggle(): void {
-            Theme.setMode(Theme.mode === "dark" ? "light" : "dark");
+            Theme.switchMode();
         }
 
         function get(): string {

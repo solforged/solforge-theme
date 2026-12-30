@@ -157,6 +157,7 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `rollback` | `["nh", "os", "rollback"]` | Asks for Enter before it runs |
 | `open` | `["tern", repo]` | Opens the config |
 | `edit` | `["tern"]` | Opens a setting; gets `FILE:LINE` added |
+| `switchMode` | writes `color-scheme` | Switches between light and dark, for when another program is in charge of that |
 | `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
 
 ## Regenerating and checking

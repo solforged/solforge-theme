@@ -41,7 +41,7 @@ Singleton {
             name: "light or dark",
             more: "theme mode switch",
             detail: Theme.mode === "dark" ? "to light" : "to dark",
-            run: () => Theme.setMode(Theme.mode === "dark" ? "light" : "dark")
+            run: () => Theme.switchMode()
         },
         {
             name: "lock",
