@@ -5,7 +5,9 @@ import Quickshell.Wayland
 Overlay {
     id: root
 
-    readonly property var results: Search.find(input.text)
+    // Offers only locking, suspending, logging out, restarting, and shutting down.
+    property bool power: false
+    readonly property var results: Search.find(input.text, power)
     readonly property int shownRows: 10
     // Kept here because the list forgets its place whenever results are read again.
     property int current: 0
@@ -97,7 +99,7 @@ Overlay {
             anchors.right: parent.right
             anchors.rightMargin: 20
             anchors.verticalCenter: input.verticalCenter
-            text: !input.text ? "apps, actions, config" : root.results.length === 0 ? "no match" : root.results.length > root.shownRows ? `${root.results.length} matches` : ""
+            text: !input.text ? (root.power ? "power" : "apps, actions, config") : root.results.length === 0 ? "no match" : root.results.length > root.shownRows ? `${root.results.length} matches` : ""
             color: Theme.dim
         }
 

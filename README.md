@@ -124,6 +124,7 @@ nix run ~/src/solforge-theme -- ipc call menu toggle
 nix run ~/src/solforge-theme -- ipc call panel toggle
 nix run ~/src/solforge-theme -- ipc call notices toggle
 nix run ~/src/solforge-theme -- ipc call day toggle     # Calendar and media
+nix run ~/src/solforge-theme -- ipc call power toggle   # Lock, suspend, restart, ...
 nix run ~/src/solforge-theme -- ipc call theme toggle   # Switch light and dark
 ```
 
@@ -145,8 +146,8 @@ until you deal with them. Click opens one and right click dismisses it; the rest
 in a list until the shell stops. Only one program can receive notifications, so
 start this shell before any other that does. If it stops, the other takes over.
 
-To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:panel`,
-`solforge:notices`, and `solforge:day`.
+To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:power`,
+`solforge:panel`, `solforge:notices`, and `solforge:day`.
 
 The rules it is drawn by:
 

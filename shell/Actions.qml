@@ -6,6 +6,7 @@ import Quickshell.Io
 
 // Everything the shell can do, for the panel and the menu, and how it starts programs.
 //   run: null when it cannot be done now   confirm: needs a second Enter
+//   power: also in the power menu
 Singleton {
     id: root
 
@@ -59,18 +60,21 @@ Singleton {
             name: "lock",
             more: "screen",
             detail: "",
+            power: true,
             run: () => root.session("lock", Config.lock)
         },
         {
             name: "suspend",
             more: "sleep",
             detail: "",
+            power: true,
             run: () => root.session("suspend", ["systemctl", "suspend"])
         },
         {
             name: "log out",
             more: "logout exit quit",
             detail: "",
+            power: true,
             confirm: true,
             run: () => root.session("log out", ["uwsm", "stop"])
         },
@@ -78,6 +82,7 @@ Singleton {
             name: "restart",
             more: "reboot",
             detail: Machine.restartNeeded ? "needed" : "",
+            power: true,
             confirm: true,
             run: () => root.session("restart", ["systemctl", "reboot"])
         },
@@ -85,6 +90,7 @@ Singleton {
             name: "shut down",
             more: "shutdown power off poweroff",
             detail: "",
+            power: true,
             confirm: true,
             run: () => root.session("shut down", ["systemctl", "poweroff"])
         }

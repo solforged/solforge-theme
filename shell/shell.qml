@@ -28,6 +28,13 @@ ShellRoot {
         Menu {}
     }
     LazyLoader {
+        active: Shell.overlay === "power"
+
+        Menu {
+            power: true
+        }
+    }
+    LazyLoader {
         active: Shell.overlay === "day"
 
         Day {}
@@ -53,13 +60,19 @@ ShellRoot {
         VolumePopup {}
     }
 
-    // Bind keys to the Hyprland globals "solforge:menu", "solforge:panel",
-    // "solforge:notices", and "solforge:day".
+    // Bind keys to the Hyprland globals "solforge:menu", "solforge:power",
+    // "solforge:panel", "solforge:notices", and "solforge:day".
     GlobalShortcut {
         appid: "solforge"
         name: "menu"
         description: "Menu"
         onPressed: Shell.toggle("menu", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "power"
+        description: "Power menu"
+        onPressed: Shell.toggle("power", null)
     }
     GlobalShortcut {
         appid: "solforge"
@@ -88,7 +101,15 @@ ShellRoot {
         }
 
         function find(text: string): string {
-            return Search.find(text).map(i => [i.name, i.kind, i.detail].join("\t")).join("\n");
+            return Search.find(text, false).map(i => [i.name, i.kind, i.detail].join("\t")).join("\n");
+        }
+    }
+
+    IpcHandler {
+        target: "power"
+
+        function toggle(): void {
+            Shell.toggle("power", null);
         }
     }
 

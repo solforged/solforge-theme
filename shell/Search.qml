@@ -52,11 +52,13 @@ Singleton {
     }
 
     // Best match first; equal matches keep their order, apps before actions. Settings come
-    // last, so they never push an app down, and only once something is typed.
-    function find(text: string): var {
+    // last, so they never push an app down, and only once something is typed. With `power`,
+    // only the power actions.
+    function find(text: string, power: bool): var {
         const query = text.trim().toLowerCase();
+        const first = power ? actions.filter(a => a.power) : [...apps, ...actions];
         if (!query)
-            return [...apps, ...actions];
+            return first;
         const words = query.split(/\s+/);
         const matches = items => {
             const byRank = [[], [], [], [], []];
@@ -67,7 +69,7 @@ Singleton {
             }
             return [].concat(...byRank);
         };
-        return [...matches([...apps, ...actions]), ...matches(Settings.items)];
+        return [...matches(first), ...matches(power ? [] : Settings.items)];
     }
 
     function pick(item: var): void {
