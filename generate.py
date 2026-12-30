@@ -754,6 +754,74 @@ def shell_palettes() -> str:
     return json.dumps(doc, indent=2) + "\n"
 
 
+def gtk_colors(p: Palette) -> dict[str, str]:
+    """libadwaita's color names. adw-gtk3 gives GTK 3 the same ones."""
+    surfaces = {
+        "window": "bg", "view": "bg", "headerbar": "bg", "dialog": "bg", "card": "bg_alt", "popover": "bg_alt",
+        "sidebar": "dark_bg", "secondary_sidebar": "dark_bg", "thumbnail": "bg_alt",
+    }
+    fills = {"accent": "accent", "destructive": "red", "error": "red", "warning": "yellow", "success": "green"}
+    return {
+        **{f"{name}_bg_color": p[token] for name, token in surfaces.items()},
+        **{f"{name}_fg_color": p["fg"] for name in surfaces},
+        **{f"{name}_backdrop_color": p[surfaces[name]] for name in ("headerbar", "sidebar", "secondary_sidebar")},
+        **{f"{name}_bg_color": p[token] for name, token in fills.items()},
+        **{f"{name}_fg_color": p["bg"] for name in fills},
+        **{f"{name}_color": p[token] for name, token in fills.items()},
+    }
+
+
+# Square, like the shell and the window borders.
+GTK_SQUARE = "window, dialog, button, entry, .card, menu, popover > contents { border-radius: 0; }\n"
+
+
+def gtk3_css(slug: str, p: Palette) -> str:
+    """Goes at the end of adw-gtk3's own stylesheet. GTK 3 switches by theme name."""
+    colors = "".join(f"@define-color {name} {value};\n" for name, value in gtk_colors(p).items())
+    return f"/* {slug}. {GENERATED} */\n{colors}decoration, {GTK_SQUARE}"
+
+
+def gtk4_css(meta: Family) -> str:
+    """The user stylesheet. Both modes in one, so open windows switch as well."""
+
+    def root(p: Palette) -> str:
+        return ":root {" + "".join(f" --{k.replace('_', '-')}: {v};" for k, v in gtk_colors(p).items()) + " }"
+
+    light, dark = root(meta["variants"]["light"]), root(meta["variants"]["dark"])
+    return (
+        f"/* {meta['name']}. {GENERATED} */\n{light}\n"
+        f"@media (prefers-color-scheme: dark) {{ {dark} }}\n{GTK_SQUARE}"
+    )
+
+
+def kde_colors(slug: str, p: Palette) -> str:
+    """Color groups as in kdeglobals, which KDE apps read outside Plasma too."""
+    # Group -> normal background, alternate background, text.
+    groups = {
+        "Window": ("bg", "bg_alt", "fg"),
+        "View": ("bg", "bg_alt", "fg"),
+        "Header": ("bg", "bg_alt", "fg"),
+        "Button": ("bg_alt", "bg_hl", "fg"),
+        "Tooltip": ("bg_alt", "bg", "fg"),
+        "Complementary": ("dark_bg", "bg", "fg"),
+        "Selection": ("accent", "accent", "bg"),
+    }
+    roles = {
+        "ForegroundInactive": "comment", "ForegroundActive": "accent", "ForegroundLink": "blue",
+        "ForegroundVisited": "magenta", "ForegroundNegative": "red", "ForegroundNeutral": "orange",
+        "ForegroundPositive": "green", "DecorationFocus": "accent", "DecorationHover": "accent",
+    }
+    lines = [f"# {GENERATED}", "[General]", f"ColorScheme={slug}"]
+    for group, (background, alternate, text) in groups.items():
+        # Every role stays readable on the accent only in the background color.
+        tokens = {
+            "BackgroundNormal": background, "BackgroundAlternate": alternate, "ForegroundNormal": text,
+            **{role: text if group == "Selection" else token for role, token in roles.items()},
+        }
+        lines += ["", f"[Colors:{group}]", *(f"{k}={','.join(map(str, rgb(p[v])))}" for k, v in tokens.items())]
+    return "\n".join(lines) + "\n"
+
+
 def dux_theme(meta: Family) -> str:
     """Dux Shell custom theme holding dark and light modes."""
     doc = {
@@ -885,7 +953,10 @@ def text_outputs(families: list[str]) -> dict[str, str]:
             files[f"palettes/{slug}.toml"] = palette_toml(label, p)
             files[f"omp/{slug}.json"] = omp_theme(slug, p)
             files[f"hyprlock/{slug}.conf"] = hyprlock_conf(slug, label, p)
+            files[f"gtk/{slug}.css"] = gtk3_css(slug, p)
+            files[f"kde/{slug}.colors"] = kde_colors(slug, p)
         files[f"dux/{family}.json"] = dux_theme(meta)
+        files[f"gtk/{family}.css"] = gtk4_css(meta)
         files[f"nvim/colors/{family}.lua"] = nvim_colorscheme(family, meta)
         files[f"obsidian/{family}/theme.css"] = obsidian_theme(meta)
         files[f"obsidian/{family}/manifest.json"] = json.dumps(obsidian.manifest(meta["name"]), indent=2) + "\n"

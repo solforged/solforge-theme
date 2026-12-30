@@ -56,12 +56,15 @@ mode, bright ANSI colors (9–14) are darker and higher contrast than 1–6.
 
 | Target | Path | Notes |
 | --- | --- | --- |
-| Palettes | `palettes/<family>-{dark,light}.toml` | Flat palette tokens (including Hyprland border gradients) for NixOS/Home Manager modules (Hyprland, Ghostty, Brave, imv, Zathura). |
+| Palettes | `palettes/<family>-{dark,light}.toml` | Flat palette tokens (including Hyprland border gradients) for NixOS/Home Manager modules (Hyprland, Ghostty, imv, Zathura). |
 | Wallpapers | `wallpapers/<family>-{dark,light}/` | Five 4K PNG plates (`1-fucina.png` through `5-oculus.png`). |
 | Neovim | `nvim/colors/<family>.lua` | Holds both variants; `vim.o.background` selects dark or light. |
 | Obsidian | `obsidian/<family>/` | `theme.css` and `manifest.json` sharing the layout in `obsidian.py`. Supports Obsidian's accent picker via HSL `--accent-h/s/l`. |
 | omp | `omp/<family>-{dark,light}.json` | oh-my-pi theme JSON with a matching `terminal` block. Tern reads these too, for its whole window. |
 | Dux Shell | `dux/<family>.json` | Custom theme with `dark` and `light` objects in Dux's format. Surface tiers are raw palette keys, so Dux must pin its host, card, chip, and nested surfaces to them. Text roles clear 4.5:1 on each. |
+| GTK 3 | `gtk/<family>-{dark,light}.css` | Goes at the end of adw-gtk3's `gtk-3.0/gtk.css`, one theme per mode, so a new `gtk-theme` switches open apps. Brave follows it with Settings → Appearance → Use GTK. |
+| GTK 4 | `gtk/<family>.css` | For `~/.config/gtk-4.0/gtk.css`. Holds both modes, so open apps switch with `color-scheme`. |
+| KDE apps | `kde/<family>-{dark,light}.colors` | For `~/.config/kdeglobals`, which KDE apps read when they start, outside Plasma too. |
 | hyprlock | `hyprlock/<family>-{dark,light}.conf` | Lock screen in the shell's style, sized for a 4K panel. Set `$wallpaper`, then `source` it. |
 | Solforge Shell | `shell/palettes.json` | Color roles for all four themes. Every text role clears 4.5:1 on the sheet and on a selected row. |
 | Previews | `previews/<family>-{dark,light}.png` | 2560×1440 mock desktop over plate 1 (`fucina`). |
@@ -69,7 +72,7 @@ mode, bright ANSI colors (9–14) are darker and higher contrast than 1–6.
 ### Installing
 
 On NixOS and macOS, consume this repository as a flake input (`flake = false`)
-and read `palettes/`, `wallpapers/`, `nvim/`, `omp/`, `hyprlock/`, and `dux/` directly (or
+and read `palettes/`, `wallpapers/`, `nvim/`, `omp/`, `gtk/`, `kde/`, `hyprlock/`, and `dux/` directly (or
 import `drawings.py` and `generate.py` to render custom wallpaper resolutions).
 
 For manual symlinks:
