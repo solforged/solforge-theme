@@ -51,6 +51,25 @@ Singleton {
             run: () => Notices.quiet = !Notices.quiet
         },
         {
+            name: "clipboard",
+            more: "history copy paste",
+            detail: "",
+            run: () => Shell.toggle("clipboard", Shell.screen)
+        },
+        {
+            name: "clear clipboard history",
+            more: "forget delete copy",
+            detail: "",
+            confirm: true,
+            run: () => Clipboard.clear()
+        },
+        {
+            name: "keyboard shortcuts",
+            more: "keys bindings help cheatsheet",
+            detail: "",
+            run: () => Shell.toggle("keys", Shell.screen)
+        },
+        {
             name: "keep awake",
             more: "caffeine idle lock screen on",
             detail: Awake.on ? "on" : "off",

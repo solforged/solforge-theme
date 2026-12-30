@@ -4,11 +4,12 @@ import Quickshell.Hyprland
 import Quickshell.Io
 
 ShellRoot {
-    // Both start on first use. Later than this, the first menu would have no apps, and
-    // programs that start early would find no tray.
+    // These start on first use. Later than this, the first menu would have no apps,
+    // programs that start early would find no tray, and early copies would be missed.
     Component.onCompleted: {
         Search.apps;
         Tray.items;
+        Clipboard.items;
     }
     Variants {
         model: Quickshell.screens
@@ -28,15 +29,10 @@ ShellRoot {
         SystemPanel {}
     }
     LazyLoader {
-        active: Shell.overlay === "menu"
-
-        Menu {}
-    }
-    LazyLoader {
-        active: Shell.overlay === "power"
+        active: ["menu", "power", "clipboard", "keys"].includes(Shell.overlay)
 
         Menu {
-            power: true
+            scope: Shell.overlay
         }
     }
     LazyLoader {
@@ -66,7 +62,8 @@ ShellRoot {
     }
 
     // Bind keys to the Hyprland globals "solforge:menu", "solforge:power",
-    // "solforge:panel", "solforge:notices", and "solforge:day".
+    // "solforge:clipboard", "solforge:keys", "solforge:panel", "solforge:notices", and
+    // "solforge:day".
     GlobalShortcut {
         appid: "solforge"
         name: "menu"
@@ -78,6 +75,18 @@ ShellRoot {
         name: "power"
         description: "Power menu"
         onPressed: Shell.toggle("power", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "clipboard"
+        description: "Clipboard history"
+        onPressed: Shell.toggle("clipboard", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "keys"
+        description: "Keyboard shortcuts"
+        onPressed: Shell.toggle("keys", null)
     }
     GlobalShortcut {
         appid: "solforge"
@@ -106,7 +115,7 @@ ShellRoot {
         }
 
         function find(text: string): string {
-            return Search.find(text, false).map(i => [i.name, i.kind, i.detail].join("\t")).join("\n");
+            return Search.find(text, "menu").map(i => [i.name, i.kind, i.detail].join("\t")).join("\n");
         }
     }
 
@@ -115,6 +124,22 @@ ShellRoot {
 
         function toggle(): void {
             Shell.toggle("power", null);
+        }
+    }
+
+    IpcHandler {
+        target: "clipboard"
+
+        function toggle(): void {
+            Shell.toggle("clipboard", null);
+        }
+    }
+
+    IpcHandler {
+        target: "keys"
+
+        function toggle(): void {
+            Shell.toggle("keys", null);
         }
     }
 

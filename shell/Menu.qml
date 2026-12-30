@@ -1,14 +1,20 @@
 import QtQuick
 import Quickshell.Wayland
 
-// Type to find an app, an action, or a setting; Enter picks it.
+// Type to find something; Enter picks it.
 Overlay {
     id: root
 
-    // Offers only locking, suspending, logging out, restarting, and shutting down.
-    property bool power: false
-    readonly property var results: Search.find(input.text, power)
-    readonly property int shownRows: 10
+    // What it looks through, as in Search.find().
+    required property string scope
+    readonly property var hints: ({
+            menu: "apps, actions, config",
+            power: "power",
+            clipboard: results.length > 0 ? "Enter copies, Delete forgets" : "nothing copied yet",
+            keys: "shortcuts"
+        })
+    readonly property var results: Search.find(input.text, scope)
+    readonly property int shownRows: scope === "keys" ? Math.min(20, Math.floor((height * 0.8 - 80) / Theme.rowHeight)) : 10
     // Kept here because the list forgets its place whenever results are read again.
     property int current: 0
     // Name of the action waiting for its second Enter.
@@ -40,6 +46,8 @@ Overlay {
         Search.pick(item);
     }
 
+    onScopeChanged: input.clear()
+
     WlrLayershell.namespace: "solforge:menu"
 
     Rectangle {
@@ -47,7 +55,7 @@ Overlay {
         // Fixed, so the line you type on stays put while the list below it changes.
         y: Math.round(parent.height * 0.18)
         width: 620
-        height: list.y + list.height + 12
+        height: preview.visible ? preview.y + preview.height + 20 : list.y + list.height + 12
         color: Theme.sheet
         border.color: Theme.gold
 
@@ -89,6 +97,10 @@ Overlay {
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     if (!event.isAutoRepeat)
                         root.pick();
+                } else if (event.key === Qt.Key_Delete && root.scope === "clipboard" && root.results.length > 0) {
+                    const last = root.results.length - 1;
+                    Clipboard.drop(root.results[root.current]);
+                    root.current = Math.max(0, Math.min(root.current, last - 1));
                 } else
                     return;
                 event.accepted = true;
@@ -99,7 +111,7 @@ Overlay {
             anchors.right: parent.right
             anchors.rightMargin: 20
             anchors.verticalCenter: input.verticalCenter
-            text: !input.text ? (root.power ? "power" : "apps, actions, config") : root.results.length === 0 ? "no match" : root.results.length > root.shownRows ? `${root.results.length} matches` : ""
+            text: !input.text ? root.hints[root.scope] ?? "" : root.results.length === 0 ? "no match" : root.results.length > root.shownRows ? `${root.results.length} matches` : ""
             color: Theme.dim
         }
 
@@ -137,6 +149,18 @@ Overlay {
                 on: index === root.current
                 available: !!modelData.run
             }
+        }
+        // A copied picture.
+        Image {
+            id: preview
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: list.y + list.height + 12
+            width: Math.min(implicitWidth, parent.width - 40)
+            height: Math.min(implicitHeight, 240)
+            visible: status === Image.Ready
+            source: root.results[root.current]?.image ?? ""
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
         }
         MovedArea {
             anchors.fill: list

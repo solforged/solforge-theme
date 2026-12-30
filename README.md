@@ -115,8 +115,8 @@ then regenerate.
 
 `shell/` is a [Quickshell](https://quickshell.org) desktop shell drawn like an
 annotated plate: a bar, a system panel laid out as a title block, a menu, a calendar
-with media controls, notifications, a ruler for volume and brightness, and the
-wallpaper. It needs Hyprland started through UWSM.
+with media controls, notifications, a ruler for volume and brightness, the
+clipboard history, and the wallpaper. It needs Hyprland started through UWSM.
 
 ```sh
 nix run ~/src/solforge-theme                       # Start it
@@ -125,6 +125,8 @@ nix run ~/src/solforge-theme -- ipc call panel toggle
 nix run ~/src/solforge-theme -- ipc call notices toggle
 nix run ~/src/solforge-theme -- ipc call day toggle     # Calendar and media
 nix run ~/src/solforge-theme -- ipc call power toggle   # Lock, suspend, restart, ...
+nix run ~/src/solforge-theme -- ipc call clipboard toggle
+nix run ~/src/solforge-theme -- ipc call keys toggle    # Keyboard shortcuts
 nix run ~/src/solforge-theme -- ipc call awake toggle   # Hold off the idle lock
 nix run ~/src/solforge-theme -- ipc call wallpaper next
 nix run ~/src/solforge-theme -- ipc call media toggle   # Or next, previous
@@ -150,11 +152,17 @@ until you deal with them. Click opens one and right click dismisses it; the rest
 in a list until the shell stops. Only one program can receive notifications, so
 start this shell before any other that does. If it stops, the other takes over.
 
+The clipboard history keeps the last 100 texts and pictures for up to 14 days, as files
+only you can read in `~/.cache/solforge-shell/clipboard`. Whatever a password manager
+marks as sensitive is left out.
+
 Brightness is the monitor's own, set over its cable with DDC/CI, so the monitor has to
 support that and `/dev/i2c-*` has to be writable for you.
 
 To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:power`,
-`solforge:panel`, `solforge:notices`, and `solforge:day`, or to the commands above.
+`solforge:clipboard`, `solforge:keys`, `solforge:panel`, `solforge:notices`, and
+`solforge:day`, or to the commands above. The list of shortcuts shows the bindings that
+have a description.
 
 The rules it is drawn by:
 

@@ -6,10 +6,13 @@
   coreutils,
   dconf,
   ddcutil,
+  file,
   findutils,
   gawk,
   git,
+  gnugrep,
   quickshell,
+  wl-clipboard,
 }:
 
 stdenvNoCC.mkDerivation {
@@ -27,8 +30,8 @@ stdenvNoCC.mkDerivation {
   buildInputs = [ bash ];
   dontBuild = true;
 
-  # systemctl, uwsm, tailscale, nvidia-smi, nh, notify-send, and the terminal come from
-  # the running system on purpose: they must match it.
+  # systemctl, systemd-inhibit, hyprctl, uwsm, tailscale, nvidia-smi, nh, notify-send, and
+  # the terminal come from the running system on purpose: they must match it.
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/share/solforge-shell"
@@ -41,9 +44,12 @@ stdenvNoCC.mkDerivation {
           coreutils
           dconf
           ddcutil
+          file
           findutils
           gawk
           git
+          gnugrep
+          wl-clipboard
         ]
       }
     runHook postInstall

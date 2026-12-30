@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// One ranked list of apps, actions, and config settings.
+// One ranked list of apps, actions, and config settings, or of one kind of thing.
 Singleton {
     id: root
 
@@ -52,11 +52,11 @@ Singleton {
     }
 
     // Best match first; equal matches keep their order, apps before actions. Settings come
-    // last, so they never push an app down, and only once something is typed. With `power`,
-    // only the power actions.
-    function find(text: string, power: bool): var {
+    // last, so they never push an app down, and only once something is typed.
+    //   scope: "menu" for all of that, or "power", "clipboard", or "keys"
+    function find(text: string, scope: string): var {
         const query = text.trim().toLowerCase();
-        const first = power ? actions.filter(a => a.power) : [...apps, ...actions];
+        const first = scope === "power" ? actions.filter(a => a.power) : scope === "clipboard" ? Clipboard.items : scope === "keys" ? Shortcuts.items : [...apps, ...actions];
         if (!query)
             return first;
         const words = query.split(/\s+/);
@@ -69,7 +69,7 @@ Singleton {
             }
             return [].concat(...byRank);
         };
-        return [...matches(first), ...matches(power ? [] : Settings.items)];
+        return [...matches(first), ...matches(scope === "menu" ? Settings.items : [])];
     }
 
     function pick(item: var): void {
