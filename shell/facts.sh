@@ -60,9 +60,4 @@ if command -v systemctl >/dev/null; then
   fact failed "$(awk '{ printf "%s%s", sep, $1; sep = " " }' <<<"$units")"
 fi
 
-if command -v tailscale >/dev/null; then
-  state=$(tailscale status --json --peers=false 2>/dev/null)
-  [[ $state =~ \"BackendState\":\ *\"([A-Za-z]+)\" ]] && fact tailscale "${BASH_REMATCH[1]}"
-fi
-
 exit 0

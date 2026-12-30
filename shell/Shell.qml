@@ -8,7 +8,7 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    // "panel", "notices", "day", "tray", a scope of the menu ("menu", "power",
+    // "panel", "tailscale", "notices", "day", "tray", a scope of the menu ("menu", "power",
     // "clipboard", "keys"), or "" for none.
     property string overlay: ""
     property var screen: null
@@ -47,6 +47,8 @@ Singleton {
             Clipboard.refresh();
         else if (name === "keys")
             Shortcuts.refresh();
+        else if (name === "tailscale")
+            Tailscale.refresh();
     }
 
     function toggleTray(app: var, onScreen: var): void {

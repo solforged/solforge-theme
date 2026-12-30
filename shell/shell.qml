@@ -29,6 +29,11 @@ ShellRoot {
         SystemPanel {}
     }
     LazyLoader {
+        active: Shell.overlay === "tailscale"
+
+        TailscalePanel {}
+    }
+    LazyLoader {
         active: ["menu", "power", "clipboard", "keys"].includes(Shell.overlay)
 
         Menu {
@@ -62,8 +67,8 @@ ShellRoot {
     }
 
     // Bind keys to the Hyprland globals "solforge:menu", "solforge:power",
-    // "solforge:clipboard", "solforge:keys", "solforge:panel", "solforge:notices", and
-    // "solforge:day".
+    // "solforge:clipboard", "solforge:keys", "solforge:panel", "solforge:tailscale",
+    // "solforge:notices", and "solforge:day".
     GlobalShortcut {
         appid: "solforge"
         name: "menu"
@@ -93,6 +98,12 @@ ShellRoot {
         name: "panel"
         description: "System panel"
         onPressed: Shell.toggle("panel", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "tailscale"
+        description: "Tailscale and Mullvad"
+        onPressed: Shell.toggle("tailscale", null)
     }
     GlobalShortcut {
         appid: "solforge"
@@ -190,6 +201,33 @@ ShellRoot {
 
         function toggle(): void {
             Shell.toggle("panel", null);
+        }
+    }
+
+    IpcHandler {
+        target: "tailscale"
+
+        function toggle(): void {
+            Shell.toggle("tailscale", null);
+        }
+
+        function connect(): void {
+            Tailscale.toggle();
+        }
+
+        function mullvad(): void {
+            Tailscale.toggleExit();
+        }
+
+        function exit(node: string): void {
+            if (node)
+                Tailscale.setExitNode(node);
+            else
+                Tailscale.clearExitNode();
+        }
+
+        function status(): string {
+            return Tailscale.summary;
         }
     }
 

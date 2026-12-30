@@ -114,14 +114,18 @@ then regenerate.
 ## Shell
 
 `shell/` is a [Quickshell](https://quickshell.org) desktop shell drawn like an
-annotated plate: a bar, a system panel laid out as a title block, a menu, a calendar
-with media controls, notifications, a ruler for volume and brightness, the
-clipboard history, and the wallpaper. It needs Hyprland started through UWSM.
+annotated plate: a bar, a system panel laid out as a title block, a Tailscale and
+Mullvad sheet, a menu, a calendar with media controls, notifications, a ruler for
+volume and brightness, the clipboard history, and the wallpaper. It needs Hyprland
+started through UWSM.
 
 ```sh
 nix run ~/src/solforge-theme                       # Start it
 nix run ~/src/solforge-theme -- ipc call menu toggle
 nix run ~/src/solforge-theme -- ipc call panel toggle
+nix run ~/src/solforge-theme -- ipc call tailscale toggle
+nix run ~/src/solforge-theme -- ipc call tailscale mullvad   # Toggle Mullvad / exit node
+nix run ~/src/solforge-theme -- ipc call tailscale connect   # Connect or disconnect
 nix run ~/src/solforge-theme -- ipc call notices toggle
 nix run ~/src/solforge-theme -- ipc call day toggle     # Calendar and media
 nix run ~/src/solforge-theme -- ipc call power toggle   # Lock, suspend, restart, ...
@@ -139,10 +143,16 @@ come first, then the apps you opened last; settings always come after apps and
 actions. Enter opens a setting at its line. Restarting, shutting down, and logging
 out ask for a second Enter.
 
-In the bar, the clock opens the calendar, the status words open the panel, and a tray
-icon opens that app's own menu; Left and Right go to the next app's. Tray icons are
-drawn in one color, so they show on a light bar too. What is playing appears beside the
-clock, and a click pauses it. It leaves the bar five minutes after it stops.
+In the bar, the clock opens the calendar, the status words open the panel, the
+Tailscale word opens its exit-node sheet (right click toggles Mullvad or the last exit
+node on demand), and a tray icon opens that app's own menu; Left and Right go to the
+next app's. Tray icons are drawn in one color, so they show on a light bar too. What is
+playing appears beside the clock, and a click pauses it. It leaves the bar five minutes
+after it stops.
+
+In the Tailscale sheet, Space toggles Mullvad (or the last chosen exit node), R
+refreshes status, and picking an exit location switches directly to it or turns it off.
+Toggling without sudo requires `tailscale set --operator=$USER`.
 
 In the calendar, Left, Right, and the wheel change the month, Home goes back to this
 one, and Space plays or pauses.
@@ -160,9 +170,9 @@ Brightness is the monitor's own, set over its cable with DDC/CI, so the monitor 
 support that and `/dev/i2c-*` has to be writable for you.
 
 To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:power`,
-`solforge:clipboard`, `solforge:keys`, `solforge:panel`, `solforge:notices`, and
-`solforge:day`, or to the commands above. The list of shortcuts shows the bindings that
-have a description.
+`solforge:clipboard`, `solforge:keys`, `solforge:panel`, `solforge:tailscale`,
+`solforge:notices`, and `solforge:day`, or to the commands above. The list of
+shortcuts shows the bindings that have a description.
 
 The rules it is drawn by:
 

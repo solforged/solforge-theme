@@ -22,8 +22,6 @@ Singleton {
             notice("restart needed");
         if (Machine.unsaved)
             notice("temporary system");
-        if (Machine.tailscaleDown)
-            notice("tailscale off");
         if (Load.cpuHigh)
             notice(`cpu ${Math.round(Load.cpu)}%`);
         if (Load.memoryHigh)

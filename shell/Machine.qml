@@ -16,7 +16,6 @@ Singleton {
     readonly property bool unsaved: facts.unsaved === "1"
     readonly property bool restartNeeded: facts.restart === "1"
     readonly property var failedUnits: (facts.failed ?? "").split(" ").filter(u => u)
-    readonly property bool tailscaleDown: "tailscale" in facts && facts.tailscale !== "Running"
     // Edits Nix would build: changes to tracked files, and commits newer than the running system.
     readonly property int edits: num("edits")
     readonly property int commits: num("commits")

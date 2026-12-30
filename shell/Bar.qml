@@ -15,6 +15,7 @@ PanelWindow {
 
     // Where sheets hang from.
     readonly property real clockCenter: clock.x + clock.width / 2
+    readonly property real tailscaleCenter: tailscale.x + tailscale.width / 2
     readonly property real wordsCenter: words.x + words.width / 2
     readonly property int trayCell: 28
 
@@ -145,7 +146,7 @@ PanelWindow {
 
         property int hovered: -1
 
-        x: words.x - width
+        x: tailscale.x - width
 
         Repeater {
             model: Tray.items
@@ -172,6 +173,27 @@ PanelWindow {
                     color: app.on ? Theme.gold : app.modelData.attention ? Theme.ink : Theme.dim
                 }
             }
+        }
+    }
+
+    BarItem {
+        id: tailscale
+        x: words.x - width
+        visible: Tailscale.available
+        width: visible ? tailscaleText.implicitWidth + Theme.pad * 2 : 0
+        open: Shell.isOpen("tailscale", root.modelData)
+        onClicked: mouse => {
+            if (mouse?.button === Qt.RightButton)
+                Tailscale.toggleExit();
+            else
+                Shell.toggle("tailscale", root.modelData);
+        }
+
+        Txt {
+            id: tailscaleText
+            anchors.centerIn: parent
+            text: Tailscale.barText
+            color: tailscale.on ? Theme.gold : Tailscale.barColor
         }
     }
 

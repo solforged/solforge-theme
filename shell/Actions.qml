@@ -38,6 +38,26 @@ Singleton {
             detail: Machine.generation > 0 ? `generation ${Machine.generation}` : "",
             run: () => Shell.toggle("panel", Shell.screen)
         },
+        ...(Tailscale.available ? [
+            {
+                name: "tailscale",
+                more: "vpn mullvad exit node tailnet",
+                detail: Tailscale.summary,
+                run: () => Shell.toggle("tailscale", Shell.screen)
+            },
+            {
+                name: Tailscale.hasMullvad ? "mullvad" : "exit node",
+                more: "vpn mullvad exit node tailscale privacy toggle",
+                detail: Tailscale.exitActive ? `off, ${Tailscale.exitNode.shortLabel}` : `on, ${Tailscale.quickLabel}`,
+                run: Tailscale.canToggleExit && !Tailscale.busy ? () => Tailscale.toggleExit() : null
+            },
+            {
+                name: Tailscale.connected ? "disconnect tailscale" : "connect tailscale",
+                more: "vpn tailnet toggle",
+                detail: Tailscale.tailnet,
+                run: !Tailscale.busy ? () => Tailscale.toggle() : null
+            }
+        ] : []),
         {
             name: "notifications",
             more: "messages alerts history",
