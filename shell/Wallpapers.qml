@@ -25,6 +25,7 @@ Singleton {
     function pick(number: int): void {
         file_.index = number;
         store.writeAdapter();
+        Theme.apply();
     }
 
     function next(): void {

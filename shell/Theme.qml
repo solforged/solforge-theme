@@ -54,7 +54,7 @@ Singleton {
     // For the parts of the desktop that do not follow by themselves.
     function apply(): void {
         if (Config.onTheme.length > 0)
-            tell.exec([...Config.onTheme, mode, family]);
+            tell.exec([...Config.onTheme, mode, family, `${Wallpapers.index}`]);
     }
 
     function follow(preference: string): void {

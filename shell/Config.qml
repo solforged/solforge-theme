@@ -17,7 +17,8 @@ Singleton {
     // Gets FILE:LINE added.
     readonly property var edit: file_.edit
     readonly property var lock: file_.lock
-    // Gets "dark" or "light" and the family added, at the start and after every switch.
+    // Gets "dark" or "light", the family, and the wallpaper's place in its list added, at
+    // the start and after every change.
     readonly property var onTheme: file_.onTheme
     // Family -> { dark, light }, files to choose from. Without any, another program draws
     // the wallpaper.
