@@ -2,9 +2,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// The volume as a dimension line, shown for a moment after it changes.
+// The volume or the brightness as a dimension line, shown for a moment after it changes.
 PanelWindow {
     id: root
+
+    readonly property bool volume: Shell.level === "volume"
+    readonly property int level: volume ? Audio.volume : Brightness.value
+    // Said instead of the number.
+    readonly property string word: volume ? (Audio.muted ? "muted" : "") : Brightness.silent ? "no answer" : ""
 
     screen: Shell.focusedScreen
     anchors.bottom: true
@@ -15,7 +20,7 @@ PanelWindow {
     // Clicks go to whatever is under it.
     mask: Region {}
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "solforge:volume"
+    WlrLayershell.namespace: "solforge:level"
 
     Rectangle {
         anchors.fill: parent
@@ -26,14 +31,14 @@ PanelWindow {
         id: label
         x: Theme.pad
         y: 11
-        text: "volume"
+        text: root.volume ? "volume" : "brightness"
     }
     Txt {
         anchors.right: parent.right
         anchors.rightMargin: Theme.pad
         y: 9
         width: Math.min(implicitWidth, parent.width - label.width - Theme.pad * 3)
-        text: Audio.device
+        text: root.volume ? Audio.device : "monitor"
         color: Theme.dim
         font.pixelSize: Theme.noteSize
         elide: Text.ElideRight
@@ -42,14 +47,14 @@ PanelWindow {
         id: value
         x: Theme.pad
         y: 36
-        text: Audio.muted ? "muted" : Audio.volume
+        text: root.word || (root.level < 0 ? "" : root.level)
         font.pixelSize: Theme.levelSize
     }
     Ruler {
         // Room for three digits, so the ruler does not move as the number grows.
-        x: Audio.muted ? value.x + value.width + Theme.pad : 68
+        x: root.word ? value.x + value.width + Theme.pad : 68
         y: 44
         width: parent.width - x - Theme.pad
-        value: Audio.muted ? 0 : Audio.volume / 100
+        value: root.word ? 0 : Math.max(0, root.level) / 100
     }
 }

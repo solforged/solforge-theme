@@ -23,6 +23,16 @@ Singleton {
             player.togglePlaying();
     }
 
+    function next(): void {
+        if (player?.canGoNext)
+            player.next();
+    }
+
+    function previous(): void {
+        if (player?.canGoPrevious)
+            player.previous();
+    }
+
     onPlayingChanged: {
         if (playing) {
             last = playing;

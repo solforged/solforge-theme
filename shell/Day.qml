@@ -22,12 +22,12 @@ Sheet {
         {
             name: "next track",
             detail: "",
-            run: player?.canGoNext ? () => player.next() : null
+            run: player?.canGoNext ? () => Media.next() : null
         },
         {
             name: "previous track",
             detail: "",
-            run: player?.canGoPrevious ? () => player.previous() : null
+            run: player?.canGoPrevious ? () => Media.previous() : null
         },
         {
             line: true

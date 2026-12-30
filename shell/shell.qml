@@ -55,9 +55,9 @@ ShellRoot {
         NoticePopups {}
     }
     LazyLoader {
-        active: Audio.volumeRecent
+        active: Shell.level !== ""
 
-        VolumePopup {}
+        LevelPopup {}
     }
 
     // Bind keys to the Hyprland globals "solforge:menu", "solforge:power",
@@ -110,6 +110,31 @@ ShellRoot {
 
         function toggle(): void {
             Shell.toggle("power", null);
+        }
+    }
+
+    // For media keys: they act on the player the bar shows.
+    IpcHandler {
+        target: "media"
+
+        function toggle(): void {
+            Media.toggle();
+        }
+
+        function next(): void {
+            Media.next();
+        }
+
+        function previous(): void {
+            Media.previous();
+        }
+    }
+
+    IpcHandler {
+        target: "brightness"
+
+        function change(step: int): void {
+            Brightness.change(step);
         }
     }
 

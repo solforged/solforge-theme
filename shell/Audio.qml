@@ -15,23 +15,19 @@ Singleton {
     // have no `audio` of their own, so the recording stream is what marks a link as sound.
     readonly property bool micLive: Pipewire.linkGroups.values.some(l => l.state === PwLinkState.Active && l.target?.isStream && l.target.audio && l.source && !l.source.isStream && !l.source.isSink && !l.source.audio?.muted)
 
-    // Volume is announced for a moment after it changes, but not while a device settles.
-    property bool volumeRecent: false
+    // Volume is announced when it changes, but not while a device settles.
     property bool armed: false
 
     onSinkChanged: {
         armed = false;
-        volumeRecent = false;
         arm.restart();
     }
     onVolumeChanged: announce()
     onMutedChanged: announce()
 
     function announce(): void {
-        if (!armed || volume < 0)
-            return;
-        volumeRecent = true;
-        settle.restart();
+        if (armed && volume >= 0)
+            Shell.showLevel("volume");
     }
 
     PwObjectTracker {
@@ -43,10 +39,5 @@ Singleton {
         interval: 2000
         running: true
         onTriggered: root.armed = true
-    }
-    Timer {
-        id: settle
-        interval: 1500
-        onTriggered: root.volumeRecent = false
     }
 }

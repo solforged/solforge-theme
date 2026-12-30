@@ -16,6 +16,8 @@ Singleton {
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0] ?? null
     // Screen name -> its bar.
     property var bars: ({})
+    // "volume" or "brightness" for a moment after it changes, then "".
+    property string level: ""
 
     function setBar(name: string, bar: var): void {
         const next = Object.assign({}, bars);
@@ -53,5 +55,16 @@ Singleton {
 
     function close(): void {
         overlay = "";
+    }
+
+    function showLevel(name: string): void {
+        level = name;
+        settle.restart();
+    }
+
+    Timer {
+        id: settle
+        interval: 1500
+        onTriggered: root.level = ""
     }
 }

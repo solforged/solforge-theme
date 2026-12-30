@@ -5,6 +5,7 @@
   bash,
   coreutils,
   dconf,
+  ddcutil,
   findutils,
   gawk,
   git,
@@ -39,6 +40,7 @@ stdenvNoCC.mkDerivation {
         lib.makeBinPath [
           coreutils
           dconf
+          ddcutil
           findutils
           gawk
           git
