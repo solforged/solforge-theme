@@ -63,13 +63,14 @@ mode, bright ANSI colors (9–14) are darker and higher contrast than 1–6.
 | Obsidian | `obsidian/<family>/` | `theme.css` and `manifest.json` sharing the layout in `obsidian.py`. Supports Obsidian's accent picker via HSL `--accent-h/s/l`. |
 | omp | `omp/<family>-{dark,light}.json` | oh-my-pi theme JSON with a matching `terminal` block. |
 | Dux Shell | `dux/<family>.json` | Custom theme with `dark` and `light` objects in Dux's format. Surface tiers are raw palette keys, so Dux must pin its host, card, chip, and nested surfaces to them. Text roles clear 4.5:1 on each. |
+| hyprlock | `hyprlock/<family>-{dark,light}.conf` | Lock screen in the shell's style, sized for a 4K panel. Set `$wallpaper`, then `source` it. |
 | Solforge Shell | `shell/palettes.json` | Color roles for all four themes. Every text role clears 4.5:1 on the sheet and on a selected row. |
 | Previews | `previews/<family>-{dark,light}.png` | 2560×1440 mock desktop over plate 1 (`fucina`). |
 
 ### Installing
 
 On NixOS and macOS, consume this repository as a flake input (`flake = false`)
-and read `palettes/`, `wallpapers/`, `tern/`, `nvim/`, `omp/`, and `dux/` directly (or
+and read `palettes/`, `wallpapers/`, `nvim/`, `omp/`, `hyprlock/`, and `dux/` directly (or
 import `drawings.py` and `generate.py` to render custom wallpaper resolutions).
 
 For manual symlinks:
@@ -165,6 +166,7 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `rollback` | `["nh", "os", "rollback"]` | Asks for Enter before it runs |
 | `open` | `["tern", repo]` | Opens the config |
 | `edit` | `["tern"]` | Opens a setting; gets `FILE:LINE` added |
+| `lock` | `["loginctl", "lock-session"]` | Locks the screen |
 | `switchMode` | writes `color-scheme` | Switches between light and dark, for when another program is in charge of that |
 | `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
 

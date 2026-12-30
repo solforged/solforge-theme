@@ -2,8 +2,8 @@
 """Generate Solforge and Orrery theme ports, wallpapers, and previews.
 
 Each family defines a single base token dict per variant (dark and light).
-Palette TOML, Tern CSS, Neovim colorschemes, omp JSON, Dux Shell JSON, Obsidian CSS,
-3840x2160 wireframe wallpapers, and mock desktop previews all derive from it.
+Palette TOML, Tern CSS, Neovim colorschemes, omp JSON, Dux Shell JSON, hyprlock config, Obsidian
+CSS, 3840x2160 wireframe wallpapers, and mock desktop previews all derive from it.
 Rendering wallpapers and previews requires `rsvg-convert` and `magick`.
 """
 
@@ -702,6 +702,64 @@ def tern_css(label: str, p: Palette) -> str:
     return "\n".join(lines) + "\n"
 
 
+def hyprlock_conf(slug: str, label: str, p: Palette) -> str:
+    """Lock screen drawn like the shell: a title block with the time over a password row."""
+    c = shell_colors(slug, p)
+    font = "Berkeley Mono Variable, Ioskeley Mono Term"
+
+    def rgba(hex_color: str) -> str:
+        return f"rgb({hex_color[1:]})"
+
+    def span(role: str, text: str, spacing: bool = False) -> str:
+        # hyprlang reads a single # as a comment.
+        extra = " letter_spacing='1100'" if spacing else ""
+        return f"<span foreground='#{c[role]}'{extra}>{text}</span>"
+
+    def block(kind: str, **keys: str | float) -> str:
+        body = "".join(f"  {k} = {v}\n" for k, v in keys.items())
+        return f"{kind} {{\n  monitor =\n{body}}}\n"
+
+    def text(content: str, size: int, y: int) -> str:
+        return block(
+            "label", text=content, color=rgba(c["dim"]), font_size=size, font_family=font,
+            position=f"0, {y}", halign="center", valign="center", zindex=2,
+        )
+
+    # Sizes are device pixels for a 4K panel. Offsets are from the middle, y upward.
+    return "\n".join([
+        f"# {label} for hyprlock. {GENERATED}",
+        "# Set $wallpaper to an image before sourcing this; without one the sheet color shows.\n",
+        "general {\n  hide_cursor = true\n  ignore_empty_input = true\n}\n",
+        "animations {\n  enabled = false\n}\n",
+        "auth {\n  fingerprint {\n    enabled = true",
+        "    ready_message = or touch the reader\n    present_message = reading\n  }\n}\n",
+        block("background", path="$wallpaper", color=rgba(c["sheet"]), blur_passes=0),
+        block(
+            "shape", size="736, 320", color=rgba(c["sheet"]), border_size=2, border_color=rgba(c["gold"]),
+            rounding=0, position="0, 0", halign="center", valign="center", zindex=0,
+        ),
+        block(
+            "shape", size="732, 2", color=rgba(c["hair"]), rounding=0, position="0, -38",
+            halign="center", valign="center", zindex=1,
+        ),
+        text("cmd[update:60000] echo \"" + span("dim", "$(date '+%A %-d %B' | tr a-z A-Z)", spacing=True) + "\"", 14, 118),
+        text(span("ink", "$TIME"), 78, 38),
+        block(
+            "input-field", size="700, 56", inner_color=rgba(c["sheet"]), outer_color=rgba(c["sheet"]),
+            check_color=rgba(c["sheet"]), fail_color=rgba(c["sheet"]), outline_thickness=0, rounding=0,
+            font_color=rgba(c["ink"]), font_family=font, dots_size=0.26, dots_spacing=0.4, dots_center="true",
+            dots_rounding=0, fade_on_empty="false", placeholder_text=span("dim", "password"),
+            check_text=span("dim", "checking"), fail_text=span("red", "$FAIL"),
+            position="0, -80", halign="center", valign="center", zindex=2,
+        ),
+        # One line for hints: caps lock when it is on, else what the fingerprint reader says.
+        text(
+            "cmd[update:1000] hyprctl devices -j | grep -q '\"capsLock\": true' && echo \""
+            + span("ink", "caps lock is on") + "\" || echo \"" + span("dim", "$FPRINTPROMPT") + "\"", 15, -126,
+        ),
+    ])
+
+
 def omp_theme(slug: str, p: Palette) -> str:
     doc = {
         "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/modes/theme/theme-schema.json",
@@ -860,6 +918,7 @@ def text_outputs(families: list[str]) -> dict[str, str]:
             files[f"palettes/{slug}.toml"] = palette_toml(label, p)
             files[f"tern/{slug}.css"] = tern_css(label, p)
             files[f"omp/{slug}.json"] = omp_theme(slug, p)
+            files[f"hyprlock/{slug}.conf"] = hyprlock_conf(slug, label, p)
         files[f"dux/{family}.json"] = dux_theme(meta)
         files[f"nvim/colors/{family}.lua"] = nvim_colorscheme(family, meta)
         files[f"obsidian/{family}/theme.css"] = obsidian_theme(meta)

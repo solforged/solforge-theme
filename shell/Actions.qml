@@ -59,7 +59,7 @@ Singleton {
             name: "lock",
             more: "screen",
             detail: "",
-            run: () => root.session("lock", ["loginctl", "lock-session"])
+            run: () => root.session("lock", Config.lock)
         },
         {
             name: "suspend",

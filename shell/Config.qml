@@ -15,6 +15,7 @@ Singleton {
     readonly property var open: file_.open.length > 0 ? file_.open : ["tern", repo]
     // Gets FILE:LINE added.
     readonly property var edit: file_.edit
+    readonly property var lock: file_.lock
     // Switches between light and dark when another program is in charge of that.
     readonly property var switchMode: file_.switchMode
     // Monitor scale the Nix config asks for; 0 when unknown.
@@ -37,6 +38,7 @@ Singleton {
             property list<string> rollback: ["nh", "os", "rollback"]
             property list<string> open: []
             property list<string> edit: ["tern"]
+            property list<string> lock: ["loginctl", "lock-session"]
             property list<string> switchMode: []
             property real declaredScale: 0
         }
