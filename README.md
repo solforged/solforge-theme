@@ -180,7 +180,7 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `open` | `["tern", repo]` | Opens the config |
 | `edit` | `["tern"]` | Opens a setting; gets `FILE:LINE` added |
 | `lock` | `["loginctl", "lock-session"]` | Locks the screen |
-| `switchMode` | writes `color-scheme` | Switches between light and dark, for when another program is in charge of that |
+| `onMode` | none | Gets `dark` or `light` added, at the start and after every switch, for programs that do not follow `color-scheme` |
 | `wallpapers` | none | `{ "dark": [...], "light": [...] }`, files to choose from in the same order. Without it, another program draws the wallpaper |
 | `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
 

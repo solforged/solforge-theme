@@ -13,6 +13,7 @@ Singleton {
     readonly property var colors: (palettes[Config.family] ?? palettes.solforge)[mode]
     // The desktop's light/dark preference decides; dark until it is known.
     property string mode: "dark"
+    property bool known: false
 
     readonly property string name: colors.name
     readonly property color sheet: colors.sheet
@@ -37,8 +38,27 @@ Singleton {
 
     function switchMode(): void {
         const next = mode === "dark" ? "light" : "dark";
-        const command = Config.switchMode.length > 0 ? Config.switchMode : ["dconf", "write", "/org/gnome/desktop/interface/color-scheme", `'prefer-${next}'`];
-        Actions.session(`switch to ${next}`, command);
+        Actions.session(`switch to ${next}`, ["dconf", "write", "/org/gnome/desktop/interface/color-scheme", `'prefer-${next}'`]);
+    }
+
+    function follow(preference: string): void {
+        // 'default' means light; nothing means nobody has chosen yet.
+        const next = preference === "" || preference.includes("dark") ? "dark" : "light";
+        if (known && next === mode)
+            return;
+        mode = next;
+        known = true;
+        if (Config.onMode.length > 0)
+            tell.exec([...Config.onMode, mode]);
+    }
+
+    // For the parts of the desktop that do not follow the preference by themselves.
+    Process {
+        id: tell
+        onExited: code => {
+            if (code !== 0)
+                console.warn(`${Config.onMode[0]} failed for ${root.mode} with exit code ${code}`);
+        }
     }
 
     FileView {
@@ -52,8 +72,7 @@ Singleton {
         running: true
         command: ["dconf", "read", "/org/gnome/desktop/interface/color-scheme"]
         stdout: StdioCollector {
-            // 'default' means light; nothing means nobody has chosen yet.
-            onStreamFinished: root.mode = text.trim() === "" || text.includes("dark") ? "dark" : "light"
+            onStreamFinished: root.follow(text.trim())
         }
     }
 

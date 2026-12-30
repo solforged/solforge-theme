@@ -16,8 +16,8 @@ Singleton {
     // Gets FILE:LINE added.
     readonly property var edit: file_.edit
     readonly property var lock: file_.lock
-    // Switches between light and dark when another program is in charge of that.
-    readonly property var switchMode: file_.switchMode
+    // Gets "dark" or "light" added, at the start and after every switch.
+    readonly property var onMode: file_.onMode
     // Files to choose from. Without any, another program draws the wallpaper.
     readonly property var wallpapers: ({
             dark: file_.wallpapers.dark,
@@ -44,7 +44,7 @@ Singleton {
             property list<string> open: []
             property list<string> edit: ["tern"]
             property list<string> lock: ["loginctl", "lock-session"]
-            property list<string> switchMode: []
+            property list<string> onMode: []
             property JsonObject wallpapers: JsonObject {
                 property list<string> dark: []
                 property list<string> light: []
