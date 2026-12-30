@@ -6,7 +6,7 @@ import Quickshell.Io
 
 // Everything the shell can do, for the panel and the menu, and how it starts programs.
 //   run: null when it cannot be done now   confirm: needs a second Enter
-//   power: also in the power menu
+//   group: the smaller menu it is also in, "power" or "style"
 Singleton {
     id: root
 
@@ -95,37 +95,59 @@ Singleton {
             detail: Awake.on ? "on" : "off",
             run: () => Awake.on = !Awake.on
         },
+        ...Theme.families.map(family => ({
+                    name: family,
+                    kind: "theme",
+                    more: "style colors palette",
+                    detail: family === Theme.family ? "in use" : "",
+                    group: "style",
+                    image: picture(Wallpapers.files(family, Theme.mode)[Wallpapers.index]),
+                    imageWidth: 1200,
+                    run: () => Theme.pickFamily(family)
+                })),
         {
             name: "light or dark",
-            more: "theme mode switch",
+            more: "style theme mode switch",
             detail: Theme.mode === "dark" ? "to light" : "to dark",
+            group: "style",
             run: () => Theme.switchMode()
         },
         {
-            name: "next wallpaper",
-            more: "background picture",
-            detail: Wallpapers.count > 0 ? `${Wallpapers.name}, ${Wallpapers.index + 1} of ${Wallpapers.count}` : "",
-            run: Wallpapers.count > 1 ? () => Wallpapers.next() : null
+            name: "night light",
+            more: "style warm blue sunset temperature",
+            detail: NightLight.on ? "on" : "off",
+            group: "style",
+            run: () => NightLight.on = !NightLight.on
         },
+        ...Wallpapers.names.map((name, index) => ({
+                    name,
+                    kind: "wallpaper",
+                    more: "style background picture",
+                    detail: index === Wallpapers.index ? "in use" : "",
+                    group: "style",
+                    image: picture(Wallpapers.paths[index]),
+                    imageWidth: 1200,
+                    run: () => Wallpapers.pick(index)
+                })),
         {
             name: "lock",
             more: "screen",
             detail: "",
-            power: true,
+            group: "power",
             run: () => root.session("lock", Config.lock)
         },
         {
             name: "suspend",
             more: "sleep",
             detail: "",
-            power: true,
+            group: "power",
             run: () => root.session("suspend", ["systemctl", "suspend"])
         },
         {
             name: "log out",
             more: "logout exit quit",
             detail: "",
-            power: true,
+            group: "power",
             confirm: true,
             run: () => root.session("log out", ["uwsm", "stop"])
         },
@@ -133,7 +155,7 @@ Singleton {
             name: "restart",
             more: "reboot",
             detail: Machine.restartNeeded ? "needed" : "",
-            power: true,
+            group: "power",
             confirm: true,
             run: () => root.session("restart", ["systemctl", "reboot"])
         },
@@ -141,11 +163,15 @@ Singleton {
             name: "shut down",
             more: "shutdown power off poweroff",
             detail: "",
-            power: true,
+            group: "power",
             confirm: true,
             run: () => root.session("shut down", ["systemctl", "poweroff"])
         }
     ]
+
+    function picture(path: var): string {
+        return path ? `file://${path}` : "";
+    }
 
     // Each program gets its own systemd scope, so it outlives the shell. An app's desktop
     // entry, when there is one, names the scope and may set the working directory.

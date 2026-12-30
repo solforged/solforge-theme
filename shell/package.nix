@@ -11,6 +11,7 @@
   gawk,
   git,
   gnugrep,
+  hyprsunset,
   quickshell,
   wl-clipboard,
 }:
@@ -49,6 +50,7 @@ stdenvNoCC.mkDerivation {
           gawk
           git
           gnugrep
+          hyprsunset
           wl-clipboard
         ]
       }

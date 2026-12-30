@@ -53,10 +53,10 @@ Singleton {
 
     // Best match first; equal matches keep their order, apps before actions. Settings come
     // last, so they never push an app down, and only once something is typed.
-    //   scope: "menu" for all of that, or "power", "clipboard", or "keys"
+    //   scope: "menu" for all of that, "clipboard", "keys", or a group of actions
     function find(text: string, scope: string): var {
         const query = text.trim().toLowerCase();
-        const first = scope === "power" ? actions.filter(a => a.power) : scope === "clipboard" ? Clipboard.items : scope === "keys" ? Shortcuts.items : [...apps, ...actions];
+        const first = scope === "menu" ? [...apps, ...actions] : scope === "clipboard" ? Clipboard.items : scope === "keys" ? Shortcuts.items : actions.filter(a => a.group === scope);
         if (!query)
             return first;
         const words = query.split(/\s+/);

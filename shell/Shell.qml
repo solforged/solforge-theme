@@ -8,9 +8,9 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    // "panel", "tailscale", "notices", "day", "tray", a scope of the menu ("menu", "power",
-    // "clipboard", "keys"), or "" for none.
+    // "panel", "tailscale", "notices", "day", "tray", one of `menus`, or "" for none.
     property string overlay: ""
+    readonly property var menus: ["menu", "power", "style", "clipboard", "keys"]
     property var screen: null
     // The app whose menu "tray" shows.
     property var trayApp: null

@@ -10,7 +10,9 @@ Singleton {
     id: root
 
     readonly property var palettes: JSON.parse(palettesFile.text())
-    readonly property var colors: (palettes[Config.family] ?? palettes.solforge)[mode]
+    readonly property var families: Object.keys(palettes)
+    readonly property string family: [file_.family, Config.family].find(f => families.includes(f)) ?? families[0]
+    readonly property var colors: palettes[family][mode]
     // The desktop's light/dark preference decides; dark until it is known.
     property string mode: "dark"
     property bool known: false
@@ -41,6 +43,20 @@ Singleton {
         Actions.session(`switch to ${next}`, ["dconf", "write", "/org/gnome/desktop/interface/color-scheme", `'prefer-${next}'`]);
     }
 
+    function pickFamily(name: string): void {
+        if (!families.includes(name) || name === family)
+            return;
+        file_.family = name;
+        store.writeAdapter();
+        apply();
+    }
+
+    // For the parts of the desktop that do not follow by themselves.
+    function apply(): void {
+        if (Config.onTheme.length > 0)
+            tell.exec([...Config.onTheme, mode, family]);
+    }
+
     function follow(preference: string): void {
         // 'default' means light; nothing means nobody has chosen yet.
         const next = preference === "" || preference.includes("dark") ? "dark" : "light";
@@ -48,16 +64,28 @@ Singleton {
             return;
         mode = next;
         known = true;
-        if (Config.onMode.length > 0)
-            tell.exec([...Config.onMode, mode]);
+        apply();
     }
 
-    // For the parts of the desktop that do not follow the preference by themselves.
     Process {
         id: tell
-        onExited: code => {
-            if (code !== 0)
-                console.warn(`${Config.onMode[0]} failed for ${root.mode} with exit code ${code}`);
+        // A switch that comes before the last one is done replaces it, which is no failure.
+        onExited: (code, status) => {
+            if (code !== 0 && status === 0)
+                console.warn(`${Config.onTheme[0]} failed for ${root.name} with exit code ${code}`);
+        }
+    }
+
+    FileView {
+        id: store
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/solforge-shell/theme.json"
+        blockLoading: true
+        printErrors: false
+
+        JsonAdapter {
+            id: file_
+
+            property string family: ""
         }
     }
 

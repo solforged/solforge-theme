@@ -6,6 +6,7 @@ import Quickshell.Io
 
 // Optional settings from ~/.config/solforge-shell/config.json; every key has a default.
 Singleton {
+    // Until another one is picked in the style menu.
     readonly property string family: file_.family
     readonly property string repo: file_.repo.replace(/^~(?=\/|$)/, Quickshell.env("HOME"))
     readonly property string repoLabel: repo.replace(Quickshell.env("HOME"), "~")
@@ -16,13 +17,11 @@ Singleton {
     // Gets FILE:LINE added.
     readonly property var edit: file_.edit
     readonly property var lock: file_.lock
-    // Gets "dark" or "light" added, at the start and after every switch.
-    readonly property var onMode: file_.onMode
-    // Files to choose from. Without any, another program draws the wallpaper.
-    readonly property var wallpapers: ({
-            dark: file_.wallpapers.dark,
-            light: file_.wallpapers.light
-        })
+    // Gets "dark" or "light" and the family added, at the start and after every switch.
+    readonly property var onTheme: file_.onTheme
+    // Family -> { dark, light }, files to choose from. Without any, another program draws
+    // the wallpaper.
+    readonly property var wallpapers: file_.wallpapers
     // Monitor scale the Nix config asks for; 0 when unknown.
     readonly property real declaredScale: file_.declaredScale
 
@@ -44,11 +43,8 @@ Singleton {
             property list<string> open: []
             property list<string> edit: ["tern"]
             property list<string> lock: ["loginctl", "lock-session"]
-            property list<string> onMode: []
-            property JsonObject wallpapers: JsonObject {
-                property list<string> dark: []
-                property list<string> light: []
-            }
+            property list<string> onTheme: []
+            property var wallpapers: ({})
             property real declaredScale: 0
         }
     }

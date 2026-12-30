@@ -34,7 +34,7 @@ ShellRoot {
         TailscalePanel {}
     }
     LazyLoader {
-        active: ["menu", "power", "clipboard", "keys"].includes(Shell.overlay)
+        active: Shell.menus.includes(Shell.overlay)
 
         Menu {
             scope: Shell.overlay
@@ -66,7 +66,7 @@ ShellRoot {
         LevelPopup {}
     }
 
-    // Bind keys to the Hyprland globals "solforge:menu", "solforge:power",
+    // Bind keys to the Hyprland globals "solforge:menu", "solforge:power", "solforge:style",
     // "solforge:clipboard", "solforge:keys", "solforge:panel", "solforge:tailscale",
     // "solforge:notices", and "solforge:day".
     GlobalShortcut {
@@ -80,6 +80,12 @@ ShellRoot {
         name: "power"
         description: "Power menu"
         onPressed: Shell.toggle("power", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "style"
+        description: "Theme and wallpaper"
+        onPressed: Shell.toggle("style", null)
     }
     GlobalShortcut {
         appid: "solforge"
@@ -135,6 +141,22 @@ ShellRoot {
 
         function toggle(): void {
             Shell.toggle("power", null);
+        }
+    }
+
+    IpcHandler {
+        target: "style"
+
+        function toggle(): void {
+            Shell.toggle("style", null);
+        }
+    }
+
+    IpcHandler {
+        target: "nightlight"
+
+        function toggle(): void {
+            NightLight.on = !NightLight.on;
         }
     }
 
@@ -260,6 +282,10 @@ ShellRoot {
 
         function toggle(): void {
             Theme.switchMode();
+        }
+
+        function pick(family: string): void {
+            Theme.pickFamily(family);
         }
 
         function get(): string {

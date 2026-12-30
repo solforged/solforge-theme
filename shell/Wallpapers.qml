@@ -4,22 +4,31 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Which wallpaper is up. Light and dark list the same drawings in the same order.
+// Which wallpaper is up. Every theme lists the same drawings in the same order.
 Singleton {
     id: root
 
-    readonly property int count: Config.wallpapers[Theme.mode].length
+    readonly property var paths: files(Theme.family, Theme.mode)
+    readonly property int count: paths.length
     readonly property int index: count > 0 ? file_.index % count : 0
     // From a file name like 1-fucina.png.
-    readonly property string name: path(Theme.mode).replace(/^.*\//, "").replace(/^\d+-|\.\w+$/g, "")
+    readonly property var names: paths.map(p => p.replace(/^.*\//, "").replace(/^\d+-|\.\w+$/g, ""))
+
+    function files(family: string, mode: string): var {
+        return Config.wallpapers[family]?.[mode] ?? [];
+    }
 
     function path(mode: string): string {
-        return Config.wallpapers[mode][index] ?? "";
+        return files(Theme.family, mode)[index] ?? "";
+    }
+
+    function pick(number: int): void {
+        file_.index = number;
+        store.writeAdapter();
     }
 
     function next(): void {
-        file_.index = (index + 1) % count;
-        store.writeAdapter();
+        pick((index + 1) % count);
     }
 
     FileView {

@@ -10,6 +10,7 @@ Overlay {
     readonly property var hints: ({
             menu: "apps, actions, config",
             power: "power",
+            style: "style",
             clipboard: results.length > 0 ? "Enter copies, Delete forgets" : "nothing copied yet",
             keys: "shortcuts"
         })
@@ -150,7 +151,7 @@ Overlay {
                 available: !!modelData.run
             }
         }
-        // A copied picture.
+        // A copied picture, or what a theme or wallpaper looks like.
         Image {
             id: preview
             anchors.horizontalCenter: parent.horizontalCenter
@@ -159,6 +160,8 @@ Overlay {
             height: Math.min(implicitHeight, 240)
             visible: status === Image.Ready
             source: root.results[root.current]?.image ?? ""
+            // Copied pictures keep their own size, so small ones stay small.
+            sourceSize.width: root.results[root.current]?.imageWidth ?? 0
             fillMode: Image.PreserveAspectFit
             asynchronous: true
         }

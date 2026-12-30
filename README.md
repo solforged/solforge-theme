@@ -132,6 +132,7 @@ nix run ~/src/solforge-theme -- ipc call tailscale connect   # Connect or discon
 nix run ~/src/solforge-theme -- ipc call notices toggle
 nix run ~/src/solforge-theme -- ipc call day toggle     # Calendar and media
 nix run ~/src/solforge-theme -- ipc call power toggle   # Lock, suspend, restart, ...
+nix run ~/src/solforge-theme -- ipc call style toggle   # Theme, wallpaper, night light
 nix run ~/src/solforge-theme -- ipc call clipboard toggle
 nix run ~/src/solforge-theme -- ipc call keys toggle    # Keyboard shortcuts
 nix run ~/src/solforge-theme -- ipc call awake toggle   # Hold off the idle lock
@@ -139,12 +140,17 @@ nix run ~/src/solforge-theme -- ipc call wallpaper next
 nix run ~/src/solforge-theme -- ipc call media toggle   # Or next, previous
 nix run ~/src/solforge-theme -- ipc call brightness change 5   # Or -5
 nix run ~/src/solforge-theme -- ipc call theme toggle   # Switch light and dark
+nix run ~/src/solforge-theme -- ipc call theme pick orrery     # Or solforge
+nix run ~/src/solforge-theme -- ipc call nightlight toggle
 ```
 
 The menu searches apps, actions, and the settings written in `repo`. Best matches
 come first, then the apps you opened last; settings always come after apps and
 actions. Enter opens a setting at its line. Restarting, shutting down, and logging
 out ask for a second Enter.
+
+The style menu shows what each theme and wallpaper looks like before you pick it. The
+picks last; night light ends with the shell.
 
 In the bar, the clock opens the calendar, the status words open the panel, the
 Tailscale word opens its exit-node sheet (right click toggles Mullvad or the last exit
@@ -173,9 +179,10 @@ Brightness is the monitor's own, set over its cable with DDC/CI, so the monitor 
 support that and `/dev/i2c-*` has to be writable for you.
 
 To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:power`,
-`solforge:clipboard`, `solforge:keys`, `solforge:panel`, `solforge:tailscale`,
-`solforge:notices`, and `solforge:day`, or to the commands above. The list of
-shortcuts shows the bindings that have a description.
+`solforge:style`, `solforge:clipboard`, `solforge:keys`,
+`solforge:panel`, `solforge:tailscale`, `solforge:notices`, and `solforge:day`, or to the
+commands above. The list of shortcuts shows the
+bindings that have a description.
 
 The rules it is drawn by:
 
@@ -194,7 +201,7 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `family` | `"solforge"` | `"solforge"` or `"orrery"` |
+| `family` | `"solforge"` | `"solforge"` or `"orrery"`, until you pick one in the style menu |
 | `repo` | `"~/src/nix-config"` | Checkout compared with the running system |
 | `terminal` | `["tern", "-e"]` | Prefix that runs a command in a terminal |
 | `rebuild` | `["nh", "os", "switch", repo]` | Asks for Enter before it runs |
@@ -202,8 +209,8 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `open` | `["tern", repo]` | Opens the config |
 | `edit` | `["tern"]` | Opens a setting; gets `FILE:LINE` added |
 | `lock` | `["loginctl", "lock-session"]` | Locks the screen |
-| `onMode` | none | Gets `dark` or `light` added, at the start and after every switch, for programs that do not follow `color-scheme` |
-| `wallpapers` | none | `{ "dark": [...], "light": [...] }`, files to choose from in the same order. Without it, another program draws the wallpaper |
+| `onTheme` | none | Gets `dark` or `light` and the family added, at the start and after every switch, for programs that do not follow by themselves |
+| `wallpapers` | none | `{ "solforge": { "dark": [...], "light": [...] }, ... }`, files to choose from in the same order. Without it, another program draws the wallpaper |
 | `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
 
 ## Regenerating and checking
