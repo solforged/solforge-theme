@@ -4,8 +4,12 @@ import Quickshell.Hyprland
 import Quickshell.Io
 
 ShellRoot {
-    // Desktop entries are read on first use, which would leave the first menu without apps.
-    Component.onCompleted: Search.apps
+    // Both start on first use. Later than this, the first menu would have no apps, and
+    // programs that start early would find no tray.
+    Component.onCompleted: {
+        Search.apps;
+        Tray.items;
+    }
     Variants {
         model: Quickshell.screens
 

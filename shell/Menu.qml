@@ -136,19 +136,12 @@ Overlay {
                 available: !!modelData.run
             }
         }
-        // Over the list rather than in each row: only a pointer that really moves may
-        // change the selection, not rows changing under a pointer at rest.
-        MouseArea {
-            property point last: Qt.point(-1, -1)
-
+        MovedArea {
             anchors.fill: list
-            hoverEnabled: true
-            onPositionChanged: mouse => {
-                const at = Qt.point(mouse.x, mouse.y);
-                const index = list.indexAt(mouse.x, mouse.y + list.contentY);
-                if (last.x >= 0 && at !== last && index >= 0)
+            onMoved: (x, y) => {
+                const index = list.indexAt(x, y + list.contentY);
+                if (index >= 0)
                     root.select(index);
-                last = at;
             }
             onClicked: mouse => {
                 const index = list.indexAt(mouse.x, mouse.y + list.contentY);
