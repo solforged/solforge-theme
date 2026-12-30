@@ -51,6 +51,12 @@ Singleton {
             run: () => Notices.quiet = !Notices.quiet
         },
         {
+            name: "keep awake",
+            more: "caffeine idle lock screen on",
+            detail: Awake.on ? "on" : "off",
+            run: () => Awake.on = !Awake.on
+        },
+        {
             name: "light or dark",
             more: "theme mode switch",
             detail: Theme.mode === "dark" ? "to light" : "to dark",

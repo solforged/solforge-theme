@@ -118,6 +118,14 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "awake"
+
+        function toggle(): void {
+            Awake.on = !Awake.on;
+        }
+    }
+
     // For media keys: they act on the player the bar shows.
     IpcHandler {
         target: "media"

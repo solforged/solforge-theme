@@ -36,6 +36,8 @@ Singleton {
             notice("muted");
         if (Notices.quiet)
             notice("do not disturb");
+        if (Awake.on)
+            notice("awake");
 
         return list.length > 0 ? list : [{ text: "ok", color: Theme.dim }];
     }

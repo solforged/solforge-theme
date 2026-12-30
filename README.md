@@ -125,6 +125,7 @@ nix run ~/src/solforge-theme -- ipc call panel toggle
 nix run ~/src/solforge-theme -- ipc call notices toggle
 nix run ~/src/solforge-theme -- ipc call day toggle     # Calendar and media
 nix run ~/src/solforge-theme -- ipc call power toggle   # Lock, suspend, restart, ...
+nix run ~/src/solforge-theme -- ipc call awake toggle   # Hold off the idle lock
 nix run ~/src/solforge-theme -- ipc call wallpaper next
 nix run ~/src/solforge-theme -- ipc call media toggle   # Or next, previous
 nix run ~/src/solforge-theme -- ipc call brightness change 5   # Or -5
