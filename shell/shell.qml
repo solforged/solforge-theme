@@ -15,6 +15,11 @@ ShellRoot {
 
         Bar {}
     }
+    Variants {
+        model: Wallpapers.count > 0 ? Quickshell.screens : []
+
+        Backdrop {}
+    }
 
     // Loaded only while open, so a closed one costs nothing.
     LazyLoader {
@@ -135,6 +140,15 @@ ShellRoot {
 
         function change(step: int): void {
             Brightness.change(step);
+        }
+    }
+
+    IpcHandler {
+        target: "wallpaper"
+
+        function next(): void {
+            if (Wallpapers.count > 0)
+                Wallpapers.next();
         }
     }
 

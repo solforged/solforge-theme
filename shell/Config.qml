@@ -18,6 +18,11 @@ Singleton {
     readonly property var lock: file_.lock
     // Switches between light and dark when another program is in charge of that.
     readonly property var switchMode: file_.switchMode
+    // Files to choose from. Without any, another program draws the wallpaper.
+    readonly property var wallpapers: ({
+            dark: file_.wallpapers.dark,
+            light: file_.wallpapers.light
+        })
     // Monitor scale the Nix config asks for; 0 when unknown.
     readonly property real declaredScale: file_.declaredScale
 
@@ -40,6 +45,10 @@ Singleton {
             property list<string> edit: ["tern"]
             property list<string> lock: ["loginctl", "lock-session"]
             property list<string> switchMode: []
+            property JsonObject wallpapers: JsonObject {
+                property list<string> dark: []
+                property list<string> light: []
+            }
             property real declaredScale: 0
         }
     }

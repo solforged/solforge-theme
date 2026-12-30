@@ -57,6 +57,12 @@ Singleton {
             run: () => Theme.switchMode()
         },
         {
+            name: "next wallpaper",
+            more: "background picture",
+            detail: Wallpapers.count > 0 ? `${Wallpapers.name}, ${Wallpapers.index + 1} of ${Wallpapers.count}` : "",
+            run: Wallpapers.count > 1 ? () => Wallpapers.next() : null
+        },
+        {
             name: "lock",
             more: "screen",
             detail: "",

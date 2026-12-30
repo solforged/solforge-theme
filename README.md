@@ -115,8 +115,8 @@ then regenerate.
 
 `shell/` is a [Quickshell](https://quickshell.org) desktop shell drawn like an
 annotated plate: a bar, a system panel laid out as a title block, a menu, a calendar
-with media controls, notifications, and a ruler for volume and brightness. It
-needs Hyprland started through UWSM.
+with media controls, notifications, a ruler for volume and brightness, and the
+wallpaper. It needs Hyprland started through UWSM.
 
 ```sh
 nix run ~/src/solforge-theme                       # Start it
@@ -125,6 +125,7 @@ nix run ~/src/solforge-theme -- ipc call panel toggle
 nix run ~/src/solforge-theme -- ipc call notices toggle
 nix run ~/src/solforge-theme -- ipc call day toggle     # Calendar and media
 nix run ~/src/solforge-theme -- ipc call power toggle   # Lock, suspend, restart, ...
+nix run ~/src/solforge-theme -- ipc call wallpaper next
 nix run ~/src/solforge-theme -- ipc call media toggle   # Or next, previous
 nix run ~/src/solforge-theme -- ipc call brightness change 5   # Or -5
 nix run ~/src/solforge-theme -- ipc call theme toggle   # Switch light and dark
@@ -180,6 +181,7 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `edit` | `["tern"]` | Opens a setting; gets `FILE:LINE` added |
 | `lock` | `["loginctl", "lock-session"]` | Locks the screen |
 | `switchMode` | writes `color-scheme` | Switches between light and dark, for when another program is in charge of that |
+| `wallpapers` | none | `{ "dark": [...], "light": [...] }`, files to choose from in the same order. Without it, another program draws the wallpaper |
 | `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
 
 ## Regenerating and checking
