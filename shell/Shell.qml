@@ -10,11 +10,13 @@ Singleton {
 
     // "panel", "tailscale", "notices", "day", "tray", one of `menus`, or "" for none.
     property string overlay: ""
-    readonly property var menus: ["menu", "power", "style", "clipboard", "keys"]
+    readonly property var menus: ["menu", "power", "style", "capture", "clipboard", "keys"]
     property var screen: null
     // The app whose menu "tray" shows.
     property var trayApp: null
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0] ?? null
+    // When the last overlay closed; it takes a moment to fade.
+    property real closed: 0
     // Screen name -> its bar.
     property var bars: ({})
     // "volume" or "brightness" for a moment after it changes, then "".
@@ -62,6 +64,7 @@ Singleton {
 
     function close(): void {
         overlay = "";
+        closed = Date.now();
     }
 
     function showLevel(name: string): void {

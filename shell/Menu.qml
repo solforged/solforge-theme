@@ -11,6 +11,7 @@ Overlay {
             menu: "apps, actions, config",
             power: "power",
             style: "style",
+            capture: "capture",
             clipboard: results.length > 0 ? "Enter copies, Delete forgets" : "nothing copied yet",
             keys: "shortcuts"
         })

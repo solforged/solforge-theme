@@ -6,7 +6,7 @@ import Quickshell.Io
 
 // Everything the shell can do, for the panel and the menu, and how it starts programs.
 //   run: null when it cannot be done now   confirm: needs a second Enter
-//   group: the smaller menu it is also in, "power" or "style"
+//   group: the smaller menu it is also in, "power", "style", or "capture"
 Singleton {
     id: root
 
@@ -129,6 +129,50 @@ Singleton {
                     imageWidth: 1200,
                     run: () => Wallpapers.pick(index)
                 })),
+        ...(Capture.since ? [
+                {
+                    name: "stop recording",
+                    more: "capture video screen end",
+                    detail: Capture.time,
+                    group: "capture",
+                    run: () => Capture.stop()
+                }
+            ] : []),
+        {
+            name: "screenshot region",
+            more: "capture picture window",
+            detail: "drag, or click a window",
+            group: "capture",
+            run: () => Capture.take("region")
+        },
+        {
+            name: "screenshot screen",
+            more: "capture picture full",
+            detail: "",
+            group: "capture",
+            run: () => Capture.take("screen")
+        },
+        {
+            name: "copy text",
+            more: "capture screen ocr read extract",
+            detail: "from a region",
+            group: "capture",
+            run: () => Capture.take("text")
+        },
+        {
+            name: "pick a color",
+            more: "capture screen picker hex",
+            detail: "copies its hex code",
+            group: "capture",
+            run: () => Capture.take("color")
+        },
+        ...(Capture.since ? [] : [["region", "drag, or click a window"], ["screen", "without sound"], ["sound", "screen and what plays"]].map(([what, detail]) => ({
+                        name: what === "sound" ? "record with sound" : `record ${what}`,
+                        more: "capture video screen recording audio",
+                        detail,
+                        group: "capture",
+                        run: () => Capture.record(what)
+                    }))),
         {
             name: "lock",
             more: "screen",

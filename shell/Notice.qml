@@ -12,6 +12,9 @@ Scope {
     readonly property string app: source?.appName || "unnamed app"
     readonly property string summary: Notices.plain(source?.summary ?? "")
     readonly property string body: Notices.plain(source?.body ?? "")
+    // From capture.sh, maybe with a picture to show. Other apps mostly send their icon.
+    readonly property bool capture: source?.hints["x-solforge-capture"] ?? false
+    readonly property string picture: source?.hints["x-solforge-picture"] ?? ""
     // What a click does, and the choices the app offers beside it.
     readonly property var action: source?.actions.find(a => a.identifier === "default") ?? null
     readonly property var choices: source?.actions.filter(a => a.identifier !== "default" && a.text) ?? []

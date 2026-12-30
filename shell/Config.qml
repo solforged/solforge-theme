@@ -22,6 +22,8 @@ Singleton {
     // Family -> { dark, light }, files to choose from. Without any, another program draws
     // the wallpaper.
     readonly property var wallpapers: file_.wallpapers
+    // One that ffmpeg knows. The graphics card's own, like h264_nvenc, spare the processor.
+    readonly property string videoCodec: file_.videoCodec
     // Monitor scale the Nix config asks for; 0 when unknown.
     readonly property real declaredScale: file_.declaredScale
 
@@ -45,6 +47,7 @@ Singleton {
             property list<string> lock: ["loginctl", "lock-session"]
             property list<string> onTheme: []
             property var wallpapers: ({})
+            property string videoCodec: "libx264"
             property real declaredScale: 0
         }
     }

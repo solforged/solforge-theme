@@ -67,8 +67,10 @@ ShellRoot {
     }
 
     // Bind keys to the Hyprland globals "solforge:menu", "solforge:power", "solforge:style",
-    // "solforge:clipboard", "solforge:keys", "solforge:panel", "solforge:tailscale",
-    // "solforge:notices", and "solforge:day".
+    // "solforge:capture", "solforge:clipboard", "solforge:keys", "solforge:panel",
+    // "solforge:tailscale", "solforge:notices", "solforge:day", "solforge:capture-region",
+    // "solforge:capture-screen", "solforge:capture-text", "solforge:capture-color", and
+    // "solforge:record".
     GlobalShortcut {
         appid: "solforge"
         name: "menu"
@@ -86,6 +88,30 @@ ShellRoot {
         name: "style"
         description: "Theme and wallpaper"
         onPressed: Shell.toggle("style", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "capture"
+        description: "Capture menu"
+        onPressed: Shell.toggle("capture", null)
+    }
+    Instantiator {
+        model: ["region", "screen", "text", "color"]
+
+        GlobalShortcut {
+            required property string modelData
+
+            appid: "solforge"
+            name: `capture-${modelData}`
+            description: `Capture: ${modelData}`
+            onPressed: Capture.take(modelData)
+        }
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "record"
+        description: "Start or stop recording"
+        onPressed: Capture.since ? Capture.stop() : Capture.record("region")
     }
     GlobalShortcut {
         appid: "solforge"
@@ -149,6 +175,26 @@ ShellRoot {
 
         function toggle(): void {
             Shell.toggle("style", null);
+        }
+    }
+
+    IpcHandler {
+        target: "capture"
+
+        function toggle(): void {
+            Shell.toggle("capture", null);
+        }
+
+        function take(what: string): void {
+            Capture.take(what);
+        }
+
+        function record(what: string): void {
+            Capture.record(what);
+        }
+
+        function stop(): void {
+            Capture.stop();
         }
     }
 

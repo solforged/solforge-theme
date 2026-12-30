@@ -146,7 +146,7 @@ PanelWindow {
 
         property int hovered: -1
 
-        x: tailscale.x - width
+        x: recording.x - width
 
         Repeater {
             model: Tray.items
@@ -173,6 +173,22 @@ PanelWindow {
                     color: app.on ? Theme.gold : app.modelData.attention ? Theme.ink : Theme.dim
                 }
             }
+        }
+    }
+
+    // A click stops it.
+    BarItem {
+        id: recording
+        x: tailscale.x - width
+        visible: Capture.since !== null
+        width: visible ? recordingText.implicitWidth + Theme.pad * 2 : 0
+        onClicked: Capture.stop()
+
+        Txt {
+            id: recordingText
+            anchors.centerIn: parent
+            text: `recording ${Capture.time}`
+            color: recording.on ? Theme.gold : Theme.ink
         }
     }
 

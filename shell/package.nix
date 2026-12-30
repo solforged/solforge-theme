@@ -11,10 +11,40 @@
   gawk,
   git,
   gnugrep,
+  gnused,
+  grim,
+  hyprpicker,
   hyprsunset,
+  jq,
   quickshell,
+  slurp,
+  tesseract,
+  wf-recorder,
   wl-clipboard,
 }:
+
+let
+  tools = lib.makeBinPath [
+    coreutils
+    dconf
+    ddcutil
+    file
+    findutils
+    gawk
+    git
+    gnugrep
+    gnused
+    grim
+    hyprpicker
+    hyprsunset
+    jq
+    slurp
+    # Every language it knows would be 40 times the size.
+    (tesseract.override { enableLanguages = [ "eng" ]; })
+    wf-recorder
+    wl-clipboard
+  ];
+in
 
 stdenvNoCC.mkDerivation {
   pname = "solforge-shell";
@@ -31,8 +61,8 @@ stdenvNoCC.mkDerivation {
   buildInputs = [ bash ];
   dontBuild = true;
 
-  # systemctl, systemd-inhibit, hyprctl, uwsm, tailscale, nvidia-smi, nh, notify-send, and
-  # the terminal come from the running system on purpose: they must match it.
+  # systemctl, systemd-inhibit, hyprctl, uwsm, wpctl, tailscale, nvidia-smi, nh, notify-send,
+  # xdg-open, and the terminal come from the running system on purpose: they must match it.
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/share/solforge-shell"
@@ -40,20 +70,10 @@ stdenvNoCC.mkDerivation {
     patchShebangs "$out/share/solforge-shell"
     makeWrapper ${lib.getExe quickshell} "$out/bin/solforge-shell" \
       --add-flags "-p $out/share/solforge-shell" \
-      --prefix PATH : ${
-        lib.makeBinPath [
-          coreutils
-          dconf
-          ddcutil
-          file
-          findutils
-          gawk
-          git
-          gnugrep
-          hyprsunset
-          wl-clipboard
-        ]
-      }
+      --prefix PATH : ${tools}
+    # For keys bound while another shell runs.
+    makeWrapper "$out/share/solforge-shell/capture.sh" "$out/bin/solforge-capture" \
+      --prefix PATH : ${tools}
     runHook postInstall
   '';
 

@@ -69,6 +69,16 @@ Rectangle {
             maximumLineCount: root.bodyLines
             elide: Text.ElideRight
         }
+        Image {
+            width: Math.min(implicitWidth, parent.width)
+            height: Math.min(implicitHeight, 140)
+            visible: status === Image.Ready
+            source: root.notice.picture ? `file://${root.notice.picture}` : ""
+            sourceSize.width: 1200
+            fillMode: Image.PreserveAspectFit
+            horizontalAlignment: Image.AlignLeft
+            asynchronous: true
+        }
         Flow {
             width: parent.width
             visible: root.notice.choices.length > 0

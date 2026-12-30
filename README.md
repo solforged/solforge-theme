@@ -119,8 +119,8 @@ then regenerate.
 `shell/` is a [Quickshell](https://quickshell.org) desktop shell drawn like an
 annotated plate: a bar, a system panel laid out as a title block, a Tailscale and
 Mullvad sheet, a menu, a calendar with media controls, notifications, a ruler for
-volume and brightness, the clipboard history, and the wallpaper. It needs Hyprland
-started through UWSM.
+volume and brightness, the clipboard history, screenshots and recordings, and the
+wallpaper. It needs Hyprland started through UWSM.
 
 ```sh
 nix run ~/src/solforge-theme                       # Start it
@@ -133,6 +133,9 @@ nix run ~/src/solforge-theme -- ipc call notices toggle
 nix run ~/src/solforge-theme -- ipc call day toggle     # Calendar and media
 nix run ~/src/solforge-theme -- ipc call power toggle   # Lock, suspend, restart, ...
 nix run ~/src/solforge-theme -- ipc call style toggle   # Theme, wallpaper, night light
+nix run ~/src/solforge-theme -- ipc call capture toggle # Screenshots, text, colors, video
+nix run ~/src/solforge-theme -- ipc call capture take region   # Or screen, text, color
+nix run ~/src/solforge-theme -- ipc call capture record region # Or screen, sound; then stop
 nix run ~/src/solforge-theme -- ipc call clipboard toggle
 nix run ~/src/solforge-theme -- ipc call keys toggle    # Keyboard shortcuts
 nix run ~/src/solforge-theme -- ipc call awake toggle   # Hold off the idle lock
@@ -151,6 +154,12 @@ out ask for a second Enter.
 
 The style menu shows what each theme and wallpaper looks like before you pick it. The
 picks last; night light ends with the shell.
+
+In the capture menu, a region is what you drag over, or the window you click. Pictures
+go to `~/Pictures/screenshots` and the clipboard, videos to `~/Videos/recordings`. A
+click on the notice opens them. While it records, the bar says so, and a click there
+stops it. Recording with sound takes what the speakers play, never the microphone. Text
+is read as English.
 
 In the bar, the clock opens the calendar, the status words open the panel, the
 Tailscale word opens its exit-node sheet (right click toggles Mullvad or the last exit
@@ -179,9 +188,10 @@ Brightness is the monitor's own, set over its cable with DDC/CI, so the monitor 
 support that and `/dev/i2c-*` has to be writable for you.
 
 To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:power`,
-`solforge:style`, `solforge:clipboard`, `solforge:keys`,
+`solforge:style`, `solforge:capture`, `solforge:clipboard`, `solforge:keys`,
 `solforge:panel`, `solforge:tailscale`, `solforge:notices`, and `solforge:day`, or to the
-commands above. The list of shortcuts shows the
+commands above. `solforge:capture-region`, `-screen`, `-text`, and `-color` capture right
+away, and `solforge:record` starts and stops a recording. The list of shortcuts shows the
 bindings that have a description.
 
 The rules it is drawn by:
@@ -211,6 +221,7 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `lock` | `["loginctl", "lock-session"]` | Locks the screen |
 | `onTheme` | none | Gets `dark` or `light` and the family added, at the start and after every switch, for programs that do not follow by themselves |
 | `wallpapers` | none | `{ "solforge": { "dark": [...], "light": [...] }, ... }`, files to choose from in the same order. Without it, another program draws the wallpaper |
+| `videoCodec` | `"libx264"` | Any H.264 encoder ffmpeg has, such as `h264_nvenc` on an NVIDIA card |
 | `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
 
 ## Regenerating and checking
