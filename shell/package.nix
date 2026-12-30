@@ -71,6 +71,9 @@ stdenvNoCC.mkDerivation {
     makeWrapper ${lib.getExe quickshell} "$out/bin/solforge-shell" \
       --add-flags "-p $out/share/solforge-shell" \
       --prefix PATH : ${tools}
+    # For greetd; see greeter.qml.
+    makeWrapper ${lib.getExe quickshell} "$out/bin/solforge-greeter" \
+      --add-flags "-p $out/share/solforge-shell/greeter.qml"
     # For keys bound while another shell runs.
     makeWrapper "$out/share/solforge-shell/capture.sh" "$out/bin/solforge-capture" \
       --prefix PATH : ${tools}

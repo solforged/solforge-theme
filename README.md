@@ -219,10 +219,24 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `open` | `["tern", repo]` | Opens the config |
 | `edit` | `["tern"]` | Opens a setting; gets `FILE:LINE` added |
 | `lock` | `["loginctl", "lock-session"]` | Locks the screen |
-| `onTheme` | none | Gets `dark` or `light` and the family added, at the start and after every switch, for programs that do not follow by themselves |
+| `onTheme` | none | Gets `dark` or `light`, the family, and the wallpaper's place in its list (from 0) added, at the start and after every change, for programs that do not follow by themselves |
 | `wallpapers` | none | `{ "solforge": { "dark": [...], "light": [...] }, ... }`, files to choose from in the same order. Without it, another program draws the wallpaper |
 | `videoCodec` | `"libx264"` | Any H.264 encoder ffmpeg has, such as `h264_nvenc` on an NVIDIA card |
 | `declaredScale` | `0` | Monitor scale the config asks for; a different live scale is marked temporary |
+
+### Login screen
+
+`solforge-greeter` is a [greetd](https://sr.ht/~kennylevinsen/greetd/) login
+screen drawn like the lock screen. Run it as the only program of a Hyprland session
+at scale 1; it quits once greetd has the session to start. `SOLFORGE_GREETER` names
+a JSON file:
+
+| Key | Meaning |
+| --- | --- |
+| `user` | Who logs in |
+| `command`, `environment` | What to start, and `NAME=value` strings for it |
+| `family`, `wallpapers` | As in the shell's settings |
+| `look` | A file with the theme and wallpaper to show, such as `solforge-dark 2`; without it, plate 0 of `family` in dark |
 
 ## Regenerating and checking
 

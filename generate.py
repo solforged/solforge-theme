@@ -693,6 +693,7 @@ def hyprlock_conf(slug: str, label: str, p: Palette) -> str:
         )
 
     # Sizes are device pixels for a 4K panel. Offsets are from the middle, y upward.
+    # The login screen, shell/greeter.qml, has the same ones.
     return "\n".join([
         f"# {label} for hyprlock. {GENERATED}",
         "# Set $wallpaper to an image before sourcing this; without one the sheet color shows.\n",
