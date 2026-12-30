@@ -130,8 +130,9 @@ come first, then the apps you opened last; settings always come after apps and
 actions. Enter opens a setting at its line. Restarting, shutting down, and logging
 out ask for a second Enter.
 
-The panel also lists the apps in the tray. Enter or a click shows an app's own menu in
-the panel; Escape goes back.
+In the bar, the status words open the panel, and a tray icon opens that app's own menu;
+Left and Right go to the next app's. Tray icons are drawn in one color, so they show on
+a light bar too.
 
 Notifications pop up for six seconds, or as long as the app asks. Urgent ones stay
 until you deal with them. Click opens one and right click dismisses it; the rest wait

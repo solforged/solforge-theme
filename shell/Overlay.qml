@@ -3,8 +3,10 @@ import Quickshell
 import Quickshell.Wayland
 
 // A clear sheet over the whole screen that takes the keyboard. Clicking outside what is
-// drawn on it closes it.
+// drawn on it closes it, unless the click was on something in the bar.
 PanelWindow {
+    id: overlay
+
     screen: Shell.screen
     anchors {
         top: true
@@ -19,6 +21,10 @@ PanelWindow {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: Shell.close()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.y >= Theme.barHeight || !Shell.bars[overlay.screen?.name]?.press(mouse.x))
+                Shell.close();
+        }
     }
 }

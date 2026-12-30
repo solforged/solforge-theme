@@ -4,21 +4,27 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// Which overlay is open and on which screen, and where the panel's leader line starts.
+// Which overlay is open and on which screen, and the bars they hang from.
 Singleton {
     id: root
 
-    // "panel", "menu", "notices", or "" for none.
+    // "panel", "menu", "notices", "tray", or "" for none.
     property string overlay: ""
     property var screen: null
+    // The app whose menu "tray" shows.
+    property var trayApp: null
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0] ?? null
-    // Screen name -> x of the status words, reported by each bar.
-    property var wordsX: ({})
+    // Screen name -> its bar.
+    property var bars: ({})
 
-    function reportWordsX(name: string, x: real): void {
-        const next = Object.assign({}, wordsX);
-        next[name] = x;
-        wordsX = next;
+    function setBar(name: string, bar: var): void {
+        const next = Object.assign({}, bars);
+        next[name] = bar;
+        bars = next;
+    }
+
+    function isOpen(name: string, onScreen: var): bool {
+        return overlay === name && screen === onScreen;
     }
 
     // Opens on the given screen, or on the focused one when it is null.
@@ -34,6 +40,15 @@ Singleton {
         Machine.refresh();
         if (name === "menu")
             Settings.refresh();
+    }
+
+    function toggleTray(app: var, onScreen: var): void {
+        if (overlay === "tray" && trayApp !== app) {
+            trayApp = app;
+            return;
+        }
+        trayApp = app;
+        toggle("tray", onScreen);
     }
 
     function close(): void {

@@ -28,6 +28,11 @@ ShellRoot {
         Menu {}
     }
     LazyLoader {
+        active: Shell.overlay === "tray"
+
+        TrayMenu {}
+    }
+    LazyLoader {
         active: Shell.overlay === "notices"
 
         NoticeList {}
