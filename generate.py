@@ -2,7 +2,7 @@
 """Generate Solforge and Orrery theme ports, wallpapers, and previews.
 
 Each family defines a single base token dict per variant (dark and light).
-Palette TOML, Tern CSS, Neovim colorschemes, omp JSON, Dux Shell JSON, hyprlock config, Obsidian
+Palette TOML, Neovim colorschemes, omp JSON, Dux Shell JSON, hyprlock config, Obsidian
 CSS, 3840x2160 wireframe wallpapers, and mock desktop previews all derive from it.
 Rendering wallpapers and previews requires `rsvg-convert` and `magick`.
 """
@@ -669,39 +669,6 @@ def palette_toml(label: str, p: Palette) -> str:
     return "\n".join(lines) + "\n"
 
 
-def tern_css(label: str, p: Palette) -> str:
-    """Tern CSS theme matching its `--tv-*`, `--ansi0..15`, and `--tk-*` variables."""
-    ansi = ansi16(p)
-    tokens = [
-        ("comment", "comment"), ("doc", "comment"), ("keyword", "magenta"), ("function", "blue"),
-        ("macro", "magenta"), ("variable", "fg"), ("property", "fg"), ("string", "green"),
-        ("escape", "cyan"), ("number", "orange"), ("constant", "orange"), ("type", "accent"),
-        ("tag", "rubric"), ("heading", "accent"), ("link", "accent"), ("operator", "subtext"),
-        ("punct", "subtext"), ("inserted", "green"), ("deleted", "red"),
-    ]
-    lines = [
-        f"/* {label}. Syntax tokens match nvim/colors. {GENERATED} */",
-        ":root {",
-        f"\tcolor-scheme: {p['mode']};",
-        "",
-        f"\t--tv-bg: {p['bg']};",
-        f"\t--tv-fg: {p['fg']};",
-        f"\t--tv-cur: {p['accent']};",
-        f"\t--tv-cur-ink: {p['bg']};",
-        "",
-        f"\t--accent: {p['accent']};",
-        f"\t--ok: {p['green']};",
-        f"\t--bad: {p['red']};",
-        f"\t--warn: {p['orange']};",
-        "",
-        *(f"\t--ansi{i}: {color};" for i, color in enumerate(ansi)),
-        "",
-        *(f"\t--tk-{tk}: {p[key]};" for tk, key in tokens),
-        "}",
-    ]
-    return "\n".join(lines) + "\n"
-
-
 def hyprlock_conf(slug: str, label: str, p: Palette) -> str:
     """Lock screen drawn like the shell: a title block with the time over a password row."""
     c = shell_colors(slug, p)
@@ -916,7 +883,6 @@ def text_outputs(families: list[str]) -> dict[str, str]:
             slug = f"{family}-{variant}"
             label = f"{meta['name']} {variant.title()}"
             files[f"palettes/{slug}.toml"] = palette_toml(label, p)
-            files[f"tern/{slug}.css"] = tern_css(label, p)
             files[f"omp/{slug}.json"] = omp_theme(slug, p)
             files[f"hyprlock/{slug}.conf"] = hyprlock_conf(slug, label, p)
         files[f"dux/{family}.json"] = dux_theme(meta)

@@ -58,10 +58,9 @@ mode, bright ANSI colors (9–14) are darker and higher contrast than 1–6.
 | --- | --- | --- |
 | Palettes | `palettes/<family>-{dark,light}.toml` | Flat palette tokens (including Hyprland border gradients) for NixOS/Home Manager modules (Hyprland, Ghostty, Brave, imv, Zathura). |
 | Wallpapers | `wallpapers/<family>-{dark,light}/` | Five 4K PNG plates (`1-fucina.png` through `5-oculus.png`). |
-| Tern | `tern/<family>-{dark,light}.css` | Native `:root` variables (`--tv-*`, `--ansi0..15`, `--tk-*`). Syntax colors match Neovim 1:1. |
 | Neovim | `nvim/colors/<family>.lua` | Holds both variants; `vim.o.background` selects dark or light. |
 | Obsidian | `obsidian/<family>/` | `theme.css` and `manifest.json` sharing the layout in `obsidian.py`. Supports Obsidian's accent picker via HSL `--accent-h/s/l`. |
-| omp | `omp/<family>-{dark,light}.json` | oh-my-pi theme JSON with a matching `terminal` block. |
+| omp | `omp/<family>-{dark,light}.json` | oh-my-pi theme JSON with a matching `terminal` block. Tern reads these too, for its whole window. |
 | Dux Shell | `dux/<family>.json` | Custom theme with `dark` and `light` objects in Dux's format. Surface tiers are raw palette keys, so Dux must pin its host, card, chip, and nested surfaces to them. Text roles clear 4.5:1 on each. |
 | hyprlock | `hyprlock/<family>-{dark,light}.conf` | Lock screen in the shell's style, sized for a 4K panel. Set `$wallpaper`, then `source` it. |
 | Solforge Shell | `shell/palettes.json` | Color roles for all four themes. Every text role clears 4.5:1 on the sheet and on a selected row. |
@@ -76,16 +75,13 @@ import `drawings.py` and `generate.py` to render custom wallpaper resolutions).
 For manual symlinks:
 
 ```sh
-# Tern (Linux; on macOS use ~/Library/Application Support/Tern/themes/)
-ln -s ~/src/solforge-theme/tern/solforge-*.css ~/.config/tern/themes/
-
 # Neovim
 ln -s ~/src/solforge-theme/nvim/colors/solforge.lua ~/.config/nvim/colors/
 
 # Obsidian
 ln -s ~/src/solforge-theme/obsidian/solforge <vault>/.obsidian/themes/Solforge
 
-# omp
+# omp, and Tern through it
 ln -s ~/src/solforge-theme/omp/solforge-*.json ~/.omp/agent/themes/
 ```
 
