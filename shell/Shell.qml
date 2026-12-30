@@ -8,7 +8,7 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    // "panel", "menu", "notices", "tray", or "" for none.
+    // "panel", "menu", "notices", "day", "tray", or "" for none.
     property string overlay: ""
     property var screen: null
     // The app whose menu "tray" shows.

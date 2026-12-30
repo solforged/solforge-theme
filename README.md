@@ -114,14 +114,16 @@ then regenerate.
 ## Shell
 
 `shell/` is a [Quickshell](https://quickshell.org) desktop shell drawn like an
-annotated plate: a bar, a system panel laid out as a title block, a menu,
-notifications, and a volume ruler. It needs Hyprland started through UWSM.
+annotated plate: a bar, a system panel laid out as a title block, a menu, a calendar
+with media controls, notifications, and a volume ruler. It needs Hyprland started
+through UWSM.
 
 ```sh
 nix run ~/src/solforge-theme                       # Start it
 nix run ~/src/solforge-theme -- ipc call menu toggle
 nix run ~/src/solforge-theme -- ipc call panel toggle
 nix run ~/src/solforge-theme -- ipc call notices toggle
+nix run ~/src/solforge-theme -- ipc call day toggle     # Calendar and media
 nix run ~/src/solforge-theme -- ipc call theme toggle   # Switch light and dark
 ```
 
@@ -130,17 +132,21 @@ come first, then the apps you opened last; settings always come after apps and
 actions. Enter opens a setting at its line. Restarting, shutting down, and logging
 out ask for a second Enter.
 
-In the bar, the status words open the panel, and a tray icon opens that app's own menu;
-Left and Right go to the next app's. Tray icons are drawn in one color, so they show on
-a light bar too.
+In the bar, the clock opens the calendar, the status words open the panel, and a tray
+icon opens that app's own menu; Left and Right go to the next app's. Tray icons are
+drawn in one color, so they show on a light bar too. What is playing appears beside the
+clock, and a click pauses it. It leaves the bar five minutes after it stops.
+
+In the calendar, Left, Right, and the wheel change the month, Home goes back to this
+one, and Space plays or pauses.
 
 Notifications pop up for six seconds, or as long as the app asks. Urgent ones stay
 until you deal with them. Click opens one and right click dismisses it; the rest wait
 in a list until the shell stops. Only one program can receive notifications, so
 start this shell before any other that does. If it stops, the other takes over.
 
-To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:panel`, and
-`solforge:notices`.
+To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:panel`,
+`solforge:notices`, and `solforge:day`.
 
 The rules it is drawn by:
 

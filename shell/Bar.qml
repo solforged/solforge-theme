@@ -14,6 +14,7 @@ PanelWindow {
     readonly property var workspaceIds: [...new Set([1, 2, 3, ...occupied])].sort((a, b) => a - b)
 
     // Where sheets hang from.
+    readonly property real clockCenter: clock.x + clock.width / 2
     readonly property real wordsCenter: words.x + words.width / 2
     readonly property int trayCell: 28
 
@@ -89,20 +90,45 @@ PanelWindow {
     Txt {
         anchors.verticalCenter: parent.verticalCenter
         x: workspaces.x + workspaces.width + Theme.pad
-        width: Math.min(implicitWidth, clock.x - x - Theme.pad * 2)
+        width: Math.min(implicitWidth, clock.x - x - Theme.pad)
         text: root.activeId > 0 && Hyprland.focusedMonitor?.name === root.modelData.name ? Hyprland.activeToplevel?.title ?? "" : ""
         color: Theme.dim
         elide: Text.ElideRight
     }
 
-    Txt {
+    BarItem {
         id: clock
-        anchors.centerIn: parent
-        text: Qt.formatDateTime(now.date, "ddd d MMM  HH:mm")
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: time.implicitWidth + Theme.pad * 2
+        open: Shell.isOpen("day", root.modelData)
+        onClicked: Shell.toggle("day", root.modelData)
 
+        Txt {
+            id: time
+            anchors.centerIn: parent
+            text: Qt.formatDateTime(now.date, "ddd d MMM  HH:mm")
+            color: clock.on ? Theme.gold : Theme.ink
+        }
         SystemClock {
             id: now
             precision: SystemClock.Minutes
+        }
+    }
+    BarItem {
+        id: track
+        x: clock.x + clock.width
+        visible: Media.recent && Media.track !== ""
+        width: Math.min(title.implicitWidth + Theme.pad * 2, 420, trayName.x - x - Theme.pad)
+        onClicked: Media.toggle()
+
+        Txt {
+            id: title
+            x: Theme.pad
+            width: Math.min(implicitWidth, parent.width - Theme.pad * 2)
+            anchors.verticalCenter: parent.verticalCenter
+            text: Media.playing ? Media.track : `paused  ${Media.track}`
+            color: track.on ? Theme.gold : Theme.dim
+            elide: Text.ElideRight
         }
     }
 

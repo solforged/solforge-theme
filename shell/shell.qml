@@ -28,6 +28,11 @@ ShellRoot {
         Menu {}
     }
     LazyLoader {
+        active: Shell.overlay === "day"
+
+        Day {}
+    }
+    LazyLoader {
         active: Shell.overlay === "tray"
 
         TrayMenu {}
@@ -48,8 +53,8 @@ ShellRoot {
         VolumePopup {}
     }
 
-    // Bind keys to the Hyprland globals "solforge:menu", "solforge:panel", and
-    // "solforge:notices".
+    // Bind keys to the Hyprland globals "solforge:menu", "solforge:panel",
+    // "solforge:notices", and "solforge:day".
     GlobalShortcut {
         appid: "solforge"
         name: "menu"
@@ -67,6 +72,12 @@ ShellRoot {
         name: "notices"
         description: "Notifications"
         onPressed: Shell.toggle("notices", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "day"
+        description: "Calendar and media"
+        onPressed: Shell.toggle("day", null)
     }
 
     IpcHandler {
@@ -86,6 +97,14 @@ ShellRoot {
 
         function toggle(): void {
             Shell.toggle("panel", null);
+        }
+    }
+
+    IpcHandler {
+        target: "day"
+
+        function toggle(): void {
+            Shell.toggle("day", null);
         }
     }
 
