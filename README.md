@@ -117,29 +117,37 @@ then regenerate.
 ## Shell
 
 `shell/` is a [Quickshell](https://quickshell.org) desktop shell drawn like an
-annotated plate: a bar, a system panel laid out as a title block, and a menu. It
-needs Hyprland started through UWSM.
+annotated plate: a bar, a system panel laid out as a title block, a menu,
+notifications, and a volume ruler. It needs Hyprland started through UWSM.
 
 ```sh
 nix run ~/src/solforge-theme                       # Start it
 nix run ~/src/solforge-theme -- ipc call menu toggle
 nix run ~/src/solforge-theme -- ipc call panel toggle
+nix run ~/src/solforge-theme -- ipc call notices toggle
 nix run ~/src/solforge-theme -- ipc call theme toggle   # Switch light and dark
 ```
 
 The menu searches apps, actions, and the settings written in `repo`. Best matches
 come first, then the apps you opened last; settings always come after apps and
 actions. Enter opens a setting at its line. Restarting, shutting down, and logging
-out ask for a second Enter. To open the menu with a key, bind it to the Hyprland
-global `solforge:menu`.
+out ask for a second Enter.
+
+Notifications pop up for six seconds, or as long as the app asks. Urgent ones stay
+until you deal with them. Click opens one and right click dismisses it; the rest wait
+in a list until the shell stops. Only one program can receive notifications, so
+start this shell before any other that does. If it stops, the other takes over.
+
+To use keys, bind them to the Hyprland globals `solforge:menu`, `solforge:panel`, and
+`solforge:notices`.
 
 The rules it is drawn by:
 
 - One sheet. Space and hairlines separate things, not boxes inside boxes.
 - Quiet until it matters. The bar says `ok` and adds words only for something
   worth knowing.
-- Each color has one job. Gold marks where you are, red means something failed,
-  and everything else is ink or dim ink. A failure is always named in words too.
+- Each color has one job. Gold marks where you are, red means something failed or
+  is urgent, and everything else is ink or dim ink. Red is always named in words too.
 - State what is known. A fact that cannot be read shows as `—`, and long text
   wraps instead of being cut.
 

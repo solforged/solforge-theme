@@ -34,8 +34,8 @@ Singleton {
             notice(`vram ${Math.round(Load.vram)}%`);
         if (Audio.muted)
             notice("muted");
-        else if (Audio.volumeRecent)
-            notice(`vol ${Audio.volume}`);
+        if (Notices.quiet)
+            notice("do not disturb");
 
         return list.length > 0 ? list : [{ text: "ok", color: Theme.dim }];
     }

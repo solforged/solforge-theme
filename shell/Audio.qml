@@ -10,6 +10,7 @@ Singleton {
     readonly property var sink: Pipewire.defaultAudioSink?.audio ?? null
     readonly property int volume: sink ? Math.round(sink.volume * 100) : -1
     readonly property bool muted: sink?.muted ?? false
+    readonly property string device: Pipewire.defaultAudioSink?.description || (Pipewire.defaultAudioSink?.name ?? "")
     // An app is recording from an input, not from a speaker's monitor. Virtual microphones
     // have no `audio` of their own, so the recording stream is what marks a link as sound.
     readonly property bool micLive: Pipewire.linkGroups.values.some(l => l.state === PwLinkState.Active && l.target?.isStream && l.target.audio && l.source && !l.source.isStream && !l.source.isSink && !l.source.audio?.muted)
@@ -23,7 +24,10 @@ Singleton {
         volumeRecent = false;
         arm.restart();
     }
-    onVolumeChanged: {
+    onVolumeChanged: announce()
+    onMutedChanged: announce()
+
+    function announce(): void {
         if (!armed || volume < 0)
             return;
         volumeRecent = true;
@@ -42,7 +46,7 @@ Singleton {
     }
     Timer {
         id: settle
-        interval: 3000
+        interval: 1500
         onTriggered: root.volumeRecent = false
     }
 }

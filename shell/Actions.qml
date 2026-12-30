@@ -38,6 +38,18 @@ Singleton {
             run: () => Shell.toggle("panel", Shell.screen)
         },
         {
+            name: "notifications",
+            more: "messages alerts history",
+            detail: Notices.list.length > 0 ? `${Notices.list.length}` : "none",
+            run: () => Shell.toggle("notices", Shell.screen)
+        },
+        {
+            name: "do not disturb",
+            more: "quiet silence notifications",
+            detail: Notices.quiet ? "on" : "off",
+            run: () => Notices.quiet = !Notices.quiet
+        },
+        {
             name: "light or dark",
             more: "theme mode switch",
             detail: Theme.mode === "dark" ? "to light" : "to dark",

@@ -8,9 +8,10 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    // "panel", "menu", or "" for neither.
+    // "panel", "menu", "notices", or "" for none.
     property string overlay: ""
     property var screen: null
+    readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0] ?? null
     // Screen name -> x of the status words, reported by each bar.
     property var wordsX: ({})
 
@@ -26,8 +27,7 @@ Singleton {
             close();
             return;
         }
-        const focused = Hyprland.focusedMonitor?.name;
-        screen = onScreen ?? Quickshell.screens.find(s => s.name === focused) ?? Quickshell.screens[0] ?? null;
+        screen = onScreen ?? focusedScreen;
         if (!screen)
             return;
         overlay = name;

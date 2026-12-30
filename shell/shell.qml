@@ -23,13 +23,41 @@ ShellRoot {
 
         Menu {}
     }
+    LazyLoader {
+        active: Shell.overlay === "notices"
 
-    // Bind a key to the Hyprland global "solforge:menu".
+        NoticeList {}
+    }
+    LazyLoader {
+        active: Notices.popups.length > 0 && Shell.overlay !== "notices"
+
+        NoticePopups {}
+    }
+    LazyLoader {
+        active: Audio.volumeRecent
+
+        VolumePopup {}
+    }
+
+    // Bind keys to the Hyprland globals "solforge:menu", "solforge:panel", and
+    // "solforge:notices".
     GlobalShortcut {
         appid: "solforge"
         name: "menu"
         description: "Menu"
         onPressed: Shell.toggle("menu", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "panel"
+        description: "System panel"
+        onPressed: Shell.toggle("panel", null)
+    }
+    GlobalShortcut {
+        appid: "solforge"
+        name: "notices"
+        description: "Notifications"
+        onPressed: Shell.toggle("notices", null)
     }
 
     IpcHandler {
@@ -49,6 +77,22 @@ ShellRoot {
 
         function toggle(): void {
             Shell.toggle("panel", null);
+        }
+    }
+
+    IpcHandler {
+        target: "notices"
+
+        function toggle(): void {
+            Shell.toggle("notices", null);
+        }
+
+        function quiet(): void {
+            Notices.quiet = !Notices.quiet;
+        }
+
+        function list(): string {
+            return Notices.list.map(n => [n.app, n.summary, n.body, n.shown ? "shown" : ""].join("\t")).join("\n");
         }
     }
 
