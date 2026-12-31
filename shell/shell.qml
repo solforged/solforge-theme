@@ -270,6 +270,10 @@ ShellRoot {
         function toggle(): void {
             Shell.toggle("panel", null);
         }
+
+        function open(view: string): void {
+            Shell.openPanel(view, null);
+        }
     }
 
     IpcHandler {

@@ -4,16 +4,17 @@ import QtQuick
 import Quickshell
 
 // The bar's right-hand words, most urgent first. Red means something failed, ink asks
-// for attention. With nothing to say, it says "ok".
+// for attention, dim is a quiet reminder (pending Nix edits). Quiet when nothing needs saying.
 Singleton {
     readonly property var words: {
         const list = [];
         const failed = text => list.push({ text, color: Theme.red });
         const notice = text => list.push({ text, color: Theme.ink });
+        const quiet = text => list.push({ text, color: Theme.dim });
 
         if (Machine.failedUnits.length > 0)
             failed(`${Machine.failedUnits.length} failed`);
-        if (!Load.online)
+        if (!Net.online)
             failed("offline");
 
         if (Audio.micLive)
@@ -30,13 +31,14 @@ Singleton {
             notice(`gpu ${Math.round(Load.gpu)}%`);
         if (Load.vramHigh)
             notice(`vram ${Math.round(Load.vram)}%`);
-        if (Audio.muted)
-            notice("muted");
         if (Notices.quiet)
             notice("do not disturb");
         if (Awake.on)
             notice("awake");
 
-        return list.length > 0 ? list : [{ text: "ok", color: Theme.dim }];
+        if (Machine.pending)
+            quiet(Machine.pending);
+
+        return list;
     }
 }

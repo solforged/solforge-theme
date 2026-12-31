@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// CPU, memory, GPU, and whether the machine has a default route. -1 means not known.
+// CPU, memory, and GPU load. -1 means not known.
 Singleton {
     id: root
 
@@ -13,7 +13,6 @@ Singleton {
     property real memoryTotal: -1
     property real gpu: -1
     property real vram: -1
-    property bool online: true
 
     readonly property real memory: memoryTotal > 0 ? memoryUsed / memoryTotal * 100 : -1
     readonly property bool cpuHigh: cpuWatch.sustained
@@ -80,10 +79,6 @@ Singleton {
         memoryUsed = (total - available) * 1024;
     }
 
-    function hasRoute(v4: string, v6: string): bool {
-        return v4.split("\n").some(l => l.split("\t")[1] === "00000000") || v6.split("\n").some(l => l.startsWith("0".repeat(32) + " 00") && !l.trim().endsWith(" lo"));
-    }
-
     Timer {
         interval: 3000
         running: true
@@ -92,8 +87,6 @@ Singleton {
         onTriggered: {
             stat.reload();
             meminfo.reload();
-            route4.reload();
-            route6.reload();
         }
     }
 
@@ -106,16 +99,6 @@ Singleton {
         id: meminfo
         path: "/proc/meminfo"
         onLoaded: root.readMemory(text())
-    }
-    FileView {
-        id: route4
-        path: "/proc/net/route"
-        onLoaded: root.online = root.hasRoute(text(), route6.text())
-    }
-    FileView {
-        id: route6
-        path: "/proc/net/ipv6_route"
-        printErrors: false
     }
 
     // One long-lived reader; without an NVIDIA driver it exits and the GPU stays unknown.

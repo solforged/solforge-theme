@@ -68,6 +68,11 @@ Overlay {
             contentHeight: content.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
             clip: true
+            onContentHeightChanged: {
+                const maxY = Math.max(0, contentHeight - height);
+                if (contentY > maxY)
+                    contentY = maxY;
+            }
 
             Column {
                 id: content

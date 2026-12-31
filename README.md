@@ -126,6 +126,7 @@ wallpaper. It needs Hyprland started through UWSM.
 nix run ~/src/solforge-theme                       # Start it
 nix run ~/src/solforge-theme -- ipc call menu toggle
 nix run ~/src/solforge-theme -- ipc call panel toggle
+nix run ~/src/solforge-theme -- ipc call panel open network  # Or bluetooth, audio, nix
 nix run ~/src/solforge-theme -- ipc call tailscale toggle
 nix run ~/src/solforge-theme -- ipc call tailscale mullvad   # Toggle Mullvad / exit node
 nix run ~/src/solforge-theme -- ipc call tailscale connect   # Connect or disconnect
@@ -161,12 +162,20 @@ click on the notice opens them. While it records, the bar says so, and a click t
 stops it. Recording with sound takes what the speakers play, never the microphone. Text
 is read as English.
 
-In the bar, the clock opens the calendar, the status words open the panel, the
-Tailscale word opens its exit-node sheet (right click toggles Mullvad or the last exit
-node on demand), and a tray icon opens that app's own menu; Left and Right go to the
-next app's. Tray icons are drawn in one color, so they show on a light bar too. What is
-playing appears beside the clock, and a click pauses it. It leaves the bar five minutes
-after it stops.
+In the bar, the clock opens the calendar, the wireframe network, Bluetooth, and volume
+icons open the Control Center directly to those views (scroll on volume steps it, right
+click mutes), any status words open the Control Center overview, the Tailscale word
+opens its exit-node sheet (right click toggles Mullvad or the last exit node on demand),
+and a tray icon opens that app's own menu; Left and Right go to the next app's. Tray
+icons are drawn in one color, so they show on a light bar too. What is playing appears
+beside the clock, and a click pauses it. It leaves the bar five minutes after it stops.
+
+In the Control Center, the Generation/Revision header drills into the full NixOS view
+(`a` rebuild, `b` roll back, `c` open config), Network/Bluetooth/Audio drill into inline
+pickers with terminal TUI escape hatches (`nmtui`, `bluetui`, `wiremix`), Volume and
+Brightness use interactive rulers, and Restart/Shut down confirm on a second click or
+Enter. Use arrows to move across sections and step focused rulers, and Escape or Left to
+go back from a drill-in.
 
 In the Tailscale sheet, Space toggles Mullvad (or the last chosen exit node), R
 refreshes status, and picking an exit location switches directly to it or turns it off.
@@ -197,8 +206,9 @@ bindings that have a description.
 The rules it is drawn by:
 
 - One sheet. Space and hairlines separate things, not boxes inside boxes.
-- Quiet until it matters. The bar says `ok` and adds words only for something
-  worth knowing.
+- Quiet until it matters. At rest the right bar shows only the quiet wireframe
+  network, Bluetooth, and volume icons; words appear only for alerts, attention
+  states, or pending Nix edits.
 - Each color has one job. Gold marks where you are, red means something failed or
   is urgent, and everything else is ink or dim ink. Red is always named in words too.
 - State what is known. A fact that cannot be read shows as `—`, and long text
@@ -219,6 +229,9 @@ Settings are optional and live in `~/.config/solforge-shell/config.json`:
 | `open` | `["tern", repo]` | Opens the config |
 | `edit` | `["tern"]` | Opens a setting; gets `FILE:LINE` added |
 | `lock` | `["loginctl", "lock-session"]` | Locks the screen |
+| `network` | `["nmtui"]` | Terminal network manager opened for deep setup or unsaved Wi-Fi passwords |
+| `bluetooth` | `["bluetui"]` | Terminal Bluetooth manager opened for pairing and deep setup |
+| `audio` | `["wiremix"]` | Terminal PipeWire mixer opened for per-app audio routing |
 | `onTheme` | none | Gets `dark` or `light`, the family, and the wallpaper's place in its list (from 0) added, at the start and after every change, for programs that do not follow by themselves |
 | `wallpapers` | none | `{ "solforge": { "dark": [...], "light": [...] }, ... }`, files to choose from in the same order. Without it, another program draws the wallpaper |
 | `videoCodec` | `"libx264"` | Any H.264 encoder ffmpeg has, such as `h264_nvenc` on an NVIDIA card |

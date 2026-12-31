@@ -18,8 +18,10 @@ Item {
 
         Rectangle {
             required property int index
+            readonly property var child: row.children[index + 1]
 
-            x: row.children[index + 1]?.x ?? 0
+            visible: !!child && child.visible && child.x > 0 && child.x < root.width
+            x: child?.x ?? 0
             width: 1
             height: root.height
             color: Theme.hair

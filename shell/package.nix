@@ -61,8 +61,8 @@ stdenvNoCC.mkDerivation {
   buildInputs = [ bash ];
   dontBuild = true;
 
-  # systemctl, systemd-inhibit, hyprctl, uwsm, wpctl, tailscale, nvidia-smi, nh, notify-send,
-  # xdg-open, and the terminal come from the running system on purpose: they must match it.
+  # systemctl, systemd-inhibit, hyprctl, uwsm, wpctl, ip, tailscale, nvidia-smi, nh,
+  # notify-send, xdg-open, and the terminal come from the running system on purpose: they must match it.
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/share/solforge-shell"

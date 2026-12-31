@@ -18,6 +18,8 @@ Singleton {
     property double used: 0
     // Steps asked for before the first answer.
     property int early: 0
+    // Absolute target asked for before the monitor's maximum is known.
+    property int target: -1
     property int max: 100
     property int sent: -1
 
@@ -26,12 +28,31 @@ Singleton {
         if (Date.now() - used > 5000 && !monitor.running)
             known = false;
         used = Date.now();
+        target = -1;
         if (known)
             value = clamp(value + step);
         else
             early += step;
-        Shell.showLevel("brightness");
+        if (Shell.overlay !== "panel")
+            Shell.showLevel("brightness");
         talk();
+    }
+
+    function set(percent: real): void {
+        const clamped = clamp(Math.round(percent));
+        used = Date.now();
+        early = 0;
+        value = clamped;
+        if (!known)
+            target = clamped;
+        talk();
+    }
+
+    function probe(): void {
+        if (known || monitor.running)
+            return;
+        used = Date.now();
+        monitor.exec([...monitor.ddcutil, "getvcp", "10", "--brief"]);
     }
 
     function clamp(percent: int): int {
@@ -44,7 +65,7 @@ Singleton {
         if (known && value !== sent) {
             sent = value;
             monitor.exec([...monitor.ddcutil, "setvcp", "10", `${Math.round(value * max / 100)}`]);
-        } else if (!known && early !== 0) {
+        } else if (!known && (early !== 0 || target >= 0)) {
             monitor.exec([...monitor.ddcutil, "getvcp", "10", "--brief"]);
         }
     }
@@ -66,10 +87,11 @@ Singleton {
             } else if (!root.known) {
                 root.max = Number(reading[2]);
                 root.sent = Math.round(Number(reading[1]) * 100 / root.max);
-                root.value = root.clamp(root.sent + root.early);
+                root.value = root.target >= 0 ? root.clamp(root.target) : root.clamp(root.sent + root.early);
                 root.known = true;
             }
             root.early = 0;
+            root.target = -1;
             Qt.callLater(root.talk);
         }
     }

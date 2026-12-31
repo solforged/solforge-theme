@@ -10,6 +10,8 @@ Singleton {
 
     // "panel", "tailscale", "notices", "day", "tray", one of `menus`, or "" for none.
     property string overlay: ""
+    // Subview inside "panel": "" (overview), "network", "bluetooth", "audio", or "nix".
+    property string panelView: ""
     readonly property var menus: ["menu", "power", "style", "capture", "clipboard", "keys"]
     property var screen: null
     // The app whose menu "tray" shows.
@@ -32,6 +34,10 @@ Singleton {
         return overlay === name && screen === onScreen;
     }
 
+    function isPanelView(view: string, onScreen: var): bool {
+        return overlay === "panel" && panelView === view && screen === onScreen;
+    }
+
     // Opens on the given screen, or on the focused one when it is null.
     function toggle(name: string, onScreen: var): void {
         if (overlay === name) {
@@ -41,9 +47,13 @@ Singleton {
         screen = onScreen ?? focusedScreen;
         if (!screen)
             return;
+        if (name === "panel")
+            panelView = "";
         overlay = name;
         Machine.refresh();
-        if (name === "menu")
+        if (name === "panel")
+            Net.refresh();
+        else if (name === "menu")
             Settings.refresh();
         else if (name === "clipboard")
             Clipboard.refresh();
@@ -51,6 +61,21 @@ Singleton {
             Shortcuts.refresh();
         else if (name === "tailscale")
             Tailscale.refresh();
+    }
+
+    function openPanel(view: string, onScreen: var): void {
+        const target = onScreen ?? focusedScreen;
+        if (!target)
+            return;
+        if (overlay === "panel" && panelView === view && screen === target) {
+            close();
+            return;
+        }
+        screen = target;
+        panelView = view;
+        overlay = "panel";
+        Machine.refresh();
+        Net.refresh();
     }
 
     function toggleTray(app: var, onScreen: var): void {
@@ -64,6 +89,7 @@ Singleton {
 
     function close(): void {
         overlay = "";
+        panelView = "";
         closed = Date.now();
     }
 

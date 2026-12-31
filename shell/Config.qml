@@ -17,6 +17,10 @@ Singleton {
     // Gets FILE:LINE added.
     readonly property var edit: file_.edit
     readonly property var lock: file_.lock
+    // Terminal TUIs for deep network, Bluetooth, and audio setup.
+    readonly property var network: file_.network.length > 0 ? file_.network : ["nmtui"]
+    readonly property var bluetooth: file_.bluetooth.length > 0 ? file_.bluetooth : ["bluetui"]
+    readonly property var audio: file_.audio.length > 0 ? file_.audio : ["wiremix"]
     // Gets "dark" or "light", the family, and the wallpaper's place in its list added, at
     // the start and after every change.
     readonly property var onTheme: file_.onTheme
@@ -46,6 +50,9 @@ Singleton {
             property list<string> open: []
             property list<string> edit: ["tern"]
             property list<string> lock: ["loginctl", "lock-session"]
+            property list<string> network: ["nmtui"]
+            property list<string> bluetooth: ["bluetui"]
+            property list<string> audio: ["wiremix"]
             property list<string> onTheme: []
             property var wallpapers: ({})
             property string videoCodec: "libx264"

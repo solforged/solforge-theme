@@ -23,7 +23,7 @@ PanelWindow {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => {
-            if (mouse.y >= Theme.barHeight || !Shell.bars[overlay.screen?.name]?.press(mouse.x))
+            if (mouse.y >= Theme.barHeight || !Shell.bars[overlay.screen?.name]?.press(mouse.x, mouse.button))
                 Shell.close();
         }
     }

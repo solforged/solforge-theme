@@ -5,6 +5,7 @@ Item {
     id: root
 
     property real value: 0
+    property color color: Theme.ink
 
     implicitHeight: 13
 
@@ -18,7 +19,7 @@ Item {
             y: 12 - height
             width: 1
             height: index % 10 === 0 ? 10 : 5
-            color: root.value > 0 && index / 40 <= root.value ? Theme.ink : Theme.hair
+            color: root.value > 0 && index / 40 <= root.value ? root.color : Theme.hair
         }
     }
     Rectangle {
@@ -31,6 +32,6 @@ Item {
         y: 12
         width: Math.round(root.width * Math.min(1, root.value))
         height: 1
-        color: Theme.ink
+        color: root.color
     }
 }

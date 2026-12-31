@@ -16,8 +16,13 @@ PanelWindow {
     // Where sheets hang from.
     readonly property real clockCenter: clock.x + clock.width / 2
     readonly property real tailscaleCenter: tailscale.x + tailscale.width / 2
-    readonly property real wordsCenter: words.x + words.width / 2
+    readonly property real netCenter: net.x + net.width / 2
+    readonly property real btCenter: bt.visible ? bt.x + bt.width / 2 : iconsCenter
+    readonly property real volCenter: vol.x + vol.width / 2
+    readonly property real iconsCenter: (net.x + vol.x + vol.width) / 2
+    readonly property real wordsCenter: words.visible ? words.x + words.width / 2 : iconsCenter
     readonly property int trayCell: 28
+    readonly property int statusCell: 28
 
     function trayCenter(index: int): real {
         return tray.x + (index + 0.5) * trayCell;
@@ -25,7 +30,7 @@ PanelWindow {
 
     // An open overlay covers the bar, and passes clicks on it here. False when there is
     // nothing to click.
-    function press(x: real): bool {
+    function press(x: real, button: int): bool {
         let at = Qt.point(x, height / 2);
         let item = contentItem;
         while (item && !(item instanceof MouseArea)) {
@@ -34,7 +39,10 @@ PanelWindow {
                 at = item.mapToItem(child, at);
             item = child;
         }
-        item?.clicked(null);
+        if (item && typeof item.activated === "function")
+            item.activated(button || Qt.LeftButton);
+        else
+            item?.clicked(null);
         return !!item;
     }
 
@@ -102,7 +110,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: time.implicitWidth + Theme.pad * 2
         open: Shell.isOpen("day", root.modelData)
-        onClicked: Shell.toggle("day", root.modelData)
+        onActivated: Shell.toggle("day", root.modelData)
 
         Txt {
             id: time
@@ -120,7 +128,7 @@ PanelWindow {
         x: clock.x + clock.width
         visible: Media.recent && Media.track !== ""
         width: Math.min(title.implicitWidth + Theme.pad * 2, 420, trayName.x - x - Theme.pad)
-        onClicked: Media.toggle()
+        onActivated: Media.toggle()
 
         Txt {
             id: title
@@ -160,7 +168,7 @@ PanelWindow {
                 width: root.trayCell
                 open: Shell.isOpen("tray", root.modelData) && Shell.trayApp === modelData.source
                 onContainsMouseChanged: tray.hovered = containsMouse ? index : -1
-                onClicked: {
+                onActivated: {
                     if (modelData.menu)
                         Shell.toggleTray(modelData.source, root.modelData);
                     else
@@ -182,7 +190,7 @@ PanelWindow {
         x: tailscale.x - width
         visible: Capture.since !== null
         width: visible ? recordingText.implicitWidth + Theme.pad * 2 : 0
-        onClicked: Capture.stop()
+        onActivated: Capture.stop()
 
         Txt {
             id: recordingText
@@ -198,8 +206,8 @@ PanelWindow {
         visible: Tailscale.available
         width: visible ? tailscaleText.implicitWidth + Theme.pad * 2 : 0
         open: Shell.isOpen("tailscale", root.modelData)
-        onClicked: mouse => {
-            if (mouse?.button === Qt.RightButton)
+        onActivated: button => {
+            if (button === Qt.RightButton)
                 Tailscale.toggleExit();
             else
                 Shell.toggle("tailscale", root.modelData);
@@ -215,10 +223,11 @@ PanelWindow {
 
     BarItem {
         id: words
-        anchors.right: parent.right
-        width: row.width + Theme.pad * 2
-        open: Shell.isOpen("panel", root.modelData)
-        onClicked: Shell.toggle("panel", root.modelData)
+        x: net.x - width
+        visible: Status.words.length > 0
+        width: visible ? row.width + Theme.pad * 2 : 0
+        open: Shell.isPanelView("", root.modelData) || Shell.isPanelView("nix", root.modelData)
+        onActivated: Shell.openPanel("", root.modelData)
 
         Row {
             id: row
@@ -235,6 +244,73 @@ PanelWindow {
                     color: words.on ? Theme.gold : modelData.color
                 }
             }
+        }
+    }
+
+    BarItem {
+        id: net
+        x: bt.x - width
+        width: root.statusCell
+        open: Shell.isPanelView("network", root.modelData)
+        onActivated: Shell.openPanel("network", root.modelData)
+
+        BarGlyph {
+            anchors.centerIn: parent
+            kind: Net.primaryKind
+            level: Net.wifiSignal
+            color: net.on ? Theme.gold : !Net.online ? Theme.red : Theme.dim
+        }
+    }
+
+    BarItem {
+        id: bt
+        x: vol.x - width
+        visible: Bluez.available
+        width: visible ? root.statusCell : 0
+        open: Shell.isPanelView("bluetooth", root.modelData)
+        onActivated: Shell.openPanel("bluetooth", root.modelData)
+
+        BarGlyph {
+            anchors.centerIn: parent
+            kind: "bt"
+            active: Bluez.connectedCount > 0
+            slashed: !Bluez.enabled
+            color: bt.on ? Theme.gold : Bluez.connectedCount > 0 ? Theme.ink : Theme.dim
+        }
+    }
+
+    BarItem {
+        id: vol
+        anchors.right: parent.right
+        anchors.rightMargin: 4
+        width: root.statusCell
+        open: Shell.isPanelView("audio", root.modelData)
+        onActivated: button => {
+            if (button === Qt.RightButton)
+                Audio.toggleMute();
+            else
+                Shell.openPanel("audio", root.modelData);
+        }
+
+        WheelHandler {
+            property real turned: 0
+
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: event => {
+                turned += event.angleDelta.y;
+                const steps = Math.trunc(turned / 120);
+                turned -= steps * 120;
+                if (steps !== 0)
+                    Audio.step(steps * 5);
+            }
+        }
+
+        BarGlyph {
+            anchors.centerIn: parent
+            kind: "vol"
+            level: Audio.volume
+            slashed: Audio.muted
+            color: vol.on ? Theme.gold : Audio.muted ? Theme.ink : Theme.dim
         }
     }
 }

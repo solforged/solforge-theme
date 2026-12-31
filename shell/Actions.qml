@@ -33,10 +33,30 @@ Singleton {
     readonly property var all: [
         ...machine,
         {
-            name: "system panel",
-            more: "status generation kernel memory",
+            name: "control center",
+            more: "system panel status generation kernel memory network bluetooth audio",
             detail: Machine.generation > 0 ? `generation ${Machine.generation}` : "",
-            run: () => Shell.toggle("panel", Shell.screen)
+            run: () => Shell.openPanel("", Shell.screen)
+        },
+        {
+            name: "network",
+            more: "wifi ethernet internet ip nmtui",
+            detail: Net.primaryLabel,
+            run: () => Shell.openPanel("network", Shell.screen)
+        },
+        ...(Bluez.available ? [
+            {
+                name: "bluetooth",
+                more: "headphones devices pair bluetui",
+                detail: Bluez.summaryValue,
+                run: () => Shell.openPanel("bluetooth", Shell.screen)
+            }
+        ] : []),
+        {
+            name: "audio",
+            more: "volume sound speaker microphone sink wiremix",
+            detail: Audio.muted ? "muted" : Audio.volume >= 0 ? `${Audio.volume}%` : "",
+            run: () => Shell.openPanel("audio", Shell.screen)
         },
         ...(Tailscale.available ? [
             {
